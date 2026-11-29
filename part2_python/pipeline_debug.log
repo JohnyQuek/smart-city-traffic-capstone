@@ -1,0 +1,60 @@
+2026-11-30 00:49:52 - __main__ - INFO - Pipeline started (log level: DEBUG)
+2026-11-30 00:49:52 - pipeline - INFO - Loaded raw data from C:\Users\Johny\projects\smart-city-traffic-capstone\data\raw\Metro_Interstate_Traffic_Volume.csv with 48204 rows and 9 columns.
+2026-11-30 00:49:52 - pipeline - INFO - Schema validation passed: all 9 expected columns present
+2026-11-30 00:49:52 - pipeline - INFO - 'holiday': no inconsistent values found
+2026-11-30 00:49:52 - pipeline - DEBUG - 'holiday' now has 12 distinct values: ['Christmas Day', 'Columbus Day', 'Independence Day', 'Labor Day', 'Martin Luther King Jr Day', 'Memorial Day', 'New Years Day', 'None', 'State Fair', 'Thanksgiving Day', 'Veterans Day', 'Washingtons Birthday']
+2026-11-30 00:49:52 - pipeline - INFO - 'weather_main': no inconsistent values found
+2026-11-30 00:49:52 - pipeline - DEBUG - 'weather_main' now has 11 distinct values: ['Clear', 'Clouds', 'Drizzle', 'Fog', 'Haze', 'Mist', 'Rain', 'Smoke', 'Snow', 'Squall', 'Thunderstorm']
+2026-11-30 00:49:52 - pipeline - WARNING - Standardised 1730 value(s) in 'weather_description' (inconsistent case/whitespace standardised to lower case)
+2026-11-30 00:49:52 - pipeline - DEBUG - 'weather_description' now has 37 distinct values: ['broken clouds', 'drizzle', 'few clouds', 'fog', 'freezing rain', 'haze', 'heavy intensity drizzle', 'heavy intensity rain', 'heavy snow', 'light intensity drizzle', 'light intensity shower rain', 'light rain', 'light rain and snow', 'light shower snow', 'light snow', 'mist', 'moderate rain', 'overcast clouds', 'proximity shower rain', 'proximity thunderstorm', 'proximity thunderstorm with drizzle', 'proximity thunderstorm with rain', 'scattered clouds', 'shower drizzle', 'shower snow', 'sky is clear', 'sleet', 'smoke', 'snow', 'squalls', 'thunderstorm', 'thunderstorm with drizzle', 'thunderstorm with heavy rain', 'thunderstorm with light drizzle', 'thunderstorm with light rain', 'thunderstorm with rain', 'very heavy rain']
+2026-11-30 00:49:52 - pipeline - INFO - Parsed 'date_time': all 48204 values valid (format %Y-%m-%d %H:%M:%S)
+2026-11-30 00:49:52 - pipeline - INFO - All timestamps fall exactly on the hour
+2026-11-30 00:49:52 - pipeline - INFO - Records are in chronological order
+2026-11-30 00:49:52 - pipeline - INFO - Date range: 2012-10-02 09:00:00 to 2018-09-30 23:00:00
+2026-11-30 00:49:52 - pipeline - DEBUG - Distinct days covered: 1860
+2026-11-30 00:49:52 - pipeline - WARNING - Removed 17 exact duplicate row(s) (identical in every column)
+2026-11-30 00:49:52 - pipeline - INFO - traffic_volume is consistent across records sharing a timestamp
+2026-11-30 00:49:52 - pipeline - WARNING - Merged 7612 row(s) sharing a timestamp into 5430 hour(s): one row per hour, most severe weather kept
+2026-11-30 00:49:52 - pipeline - INFO - Temperature averaged within 78 hour(s) where duplicate records differed
+2026-11-30 00:49:52 - pipeline - DEBUG - Weather severity ranking (most to least severe): ['Thunderstorm', 'Squall', 'Snow', 'Rain', 'Drizzle', 'Fog', 'Mist', 'Haze', 'Smoke', 'Clouds', 'Clear']
+2026-11-30 00:49:52 - pipeline - INFO - After duplicate handling: 40575 rows (one per hour)
+2026-11-30 00:49:52 - pipeline - DEBUG - temp: monthly medians used for imputation: {1: 265.48, 2: 265.9, 3: 272.72, 4: 278.15, 5: 288.42, 6: 293.41, 7: 295.55, 8: 293.87, 9: 291.15, 10: 282.89, 11: 275.47, 12: 267.21}
+2026-11-30 00:49:52 - pipeline - DEBUG - temp: month 1: 4 value(s) imputed with 265.48
+2026-11-30 00:49:52 - pipeline - DEBUG - temp: month 2: 6 value(s) imputed with 265.89
+2026-11-30 00:49:52 - pipeline - WARNING - temp: 10 value(s) outside plausible range for Minnesota [220, 320] imputed with monthly median
+2026-11-30 00:49:52 - pipeline - DEBUG - rain_1h: monthly medians used for imputation: {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: 0.0, 8: 0.0, 9: 0.0, 10: 0.0, 11: 0.0, 12: 0.0}
+2026-11-30 00:49:52 - pipeline - DEBUG - rain_1h: month 7: 1 value(s) imputed with 0.00
+2026-11-30 00:49:52 - pipeline - WARNING - rain_1h: 1 value(s) outside physically plausible range [0, 9000] imputed with monthly median
+2026-11-30 00:49:52 - pipeline - INFO - snow_1h: no implausible values found
+2026-11-30 00:49:52 - pipeline - INFO - clouds_all: no implausible values found
+2026-11-30 00:49:52 - pipeline - INFO - traffic_volume: no implausible values found
+2026-11-30 00:49:52 - pipeline - WARNING - traffic_volume: 2 hour(s) with zero traffic (likely sensor outage); kept and flagged, not imputed
+2026-11-30 00:49:52 - pipeline - INFO - Saved data to C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\cleaned_traffic.csv: 40575 rows, 10 columns
+2026-11-30 00:49:52 - feature_engineering - INFO - Dataset shape before feature engineering: 40575 rows, 10 columns
+2026-11-30 00:49:52 - feature_engineering - INFO - Added time features: hour, day_of_week, month, is_weekend, hour_sin/cos, dow_sin/cos
+2026-11-30 00:49:52 - feature_engineering - DEBUG - Weekend hours: 11596 of 40575 (28.6%)
+2026-11-30 00:49:52 - feature_engineering - INFO - Added is_holiday: 1203 hours flagged across 53 holiday dates (raw label marked only 53 hours)
+2026-11-30 00:49:52 - feature_engineering - DEBUG - Holidays found: ['Christmas Day', 'Columbus Day', 'Independence Day', 'Labor Day', 'Martin Luther King Jr Day', 'Memorial Day', 'New Years Day', 'State Fair', 'Thanksgiving Day', 'Veterans Day', 'Washingtons Birthday']
+2026-11-30 00:49:52 - feature_engineering - INFO - One-hot encoded weather_main into 11 columns
+2026-11-30 00:49:52 - feature_engineering - DEBUG - Weather columns created: ['weather_Clear', 'weather_Clouds', 'weather_Drizzle', 'weather_Fog', 'weather_Haze', 'weather_Mist', 'weather_Rain', 'weather_Smoke', 'weather_Snow', 'weather_Squall', 'weather_Thunderstorm']
+2026-11-30 00:49:52 - feature_engineering - INFO - Added weather indicators: is_precipitation (8680 hours), is_low_visibility (3408 hours)
+2026-11-30 00:49:52 - feature_engineering - INFO - Added temp_celsius (Kelvin - 273.15)
+2026-11-30 00:49:52 - feature_engineering - DEBUG - temp: mean = 281.3814, standard deviation = 13.0944
+2026-11-30 00:49:52 - feature_engineering - DEBUG - clouds_all: mean = 44.2022, standard deviation = 38.6818
+2026-11-30 00:49:52 - feature_engineering - DEBUG - rain_1h: log1p mean = 0.0338, standard deviation = 0.1967; skewness 28.6 -> 8.4
+2026-11-30 00:49:52 - feature_engineering - INFO - Added z-score scaled features: ['temp_scaled', 'clouds_all_scaled', 'rain_1h_log_scaled']
+2026-11-30 00:49:52 - feature_engineering - DEBUG - Congestion quartile thresholds: Q1 = 1248.5, Q2 = 3427.0, Q3 = 4952.0
+2026-11-30 00:49:52 - feature_engineering - INFO - Added congestion_category (quartile-based): {'Low': 10144, 'Medium': 10144, 'High': 10145, 'Severe': 10142}
+2026-11-30 00:49:52 - feature_engineering - INFO - Dataset shape after feature engineering: 40575 rows, 37 columns
+2026-11-30 00:49:52 - pipeline - INFO - Saved data to C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 00:49:52 - visualizations - DEBUG - Weekday peak: 16:00 with 6241 vehicles on average
+2026-11-30 00:49:52 - visualizations - DEBUG - Weekend peak: 13:00 with 4408 vehicles on average
+2026-11-30 00:49:52 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\01_hourly_traffic_weekday_weekend.png
+2026-11-30 00:49:52 - visualizations - DEBUG - Traffic volume: mean = 3290.7, median = 3427.0
+2026-11-30 00:49:52 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\02_traffic_volume_distribution.png
+2026-11-30 00:49:52 - visualizations - DEBUG - Average traffic by weather: {'Squall': 420.0, 'Fog': 2654.0, 'Mist': 2882.0, 'Thunderstorm': 3010.0, 'Snow': 3012.0, 'Clear': 3055.0, 'Drizzle': 3153.0, 'Rain': 3398.0, 'Clouds': 3617.0, 'Haze': 3669.0, 'Smoke': 4443.0}
+2026-11-30 00:49:53 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\03_traffic_by_weather.png
+2026-11-30 00:49:53 - visualizations - DEBUG - Highest severe-congestion share: Wed 16:00 (98%)
+2026-11-30 00:49:53 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\04_severe_congestion_heatmap.png
+2026-11-30 00:49:53 - visualizations - INFO - 4 figure(s) saved to C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures
+2026-11-30 00:49:53 - __main__ - INFO - Pipeline finished successfully

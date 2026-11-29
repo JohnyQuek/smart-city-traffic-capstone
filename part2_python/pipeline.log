@@ -1,0 +1,38 @@
+2026-11-30 00:50:45 - __main__ - INFO - Pipeline started (log level: INFO)
+2026-11-30 00:50:46 - pipeline - INFO - Loaded raw data from C:\Users\Johny\projects\smart-city-traffic-capstone\data\raw\Metro_Interstate_Traffic_Volume.csv with 48204 rows and 9 columns.
+2026-11-30 00:50:46 - pipeline - INFO - Schema validation passed: all 9 expected columns present
+2026-11-30 00:50:46 - pipeline - INFO - 'holiday': no inconsistent values found
+2026-11-30 00:50:46 - pipeline - INFO - 'weather_main': no inconsistent values found
+2026-11-30 00:50:46 - pipeline - WARNING - Standardised 1730 value(s) in 'weather_description' (inconsistent case/whitespace standardised to lower case)
+2026-11-30 00:50:46 - pipeline - INFO - Parsed 'date_time': all 48204 values valid (format %Y-%m-%d %H:%M:%S)
+2026-11-30 00:50:46 - pipeline - INFO - All timestamps fall exactly on the hour
+2026-11-30 00:50:46 - pipeline - INFO - Records are in chronological order
+2026-11-30 00:50:46 - pipeline - INFO - Date range: 2012-10-02 09:00:00 to 2018-09-30 23:00:00
+2026-11-30 00:50:46 - pipeline - WARNING - Removed 17 exact duplicate row(s) (identical in every column)
+2026-11-30 00:50:46 - pipeline - INFO - traffic_volume is consistent across records sharing a timestamp
+2026-11-30 00:50:46 - pipeline - WARNING - Merged 7612 row(s) sharing a timestamp into 5430 hour(s): one row per hour, most severe weather kept
+2026-11-30 00:50:46 - pipeline - INFO - Temperature averaged within 78 hour(s) where duplicate records differed
+2026-11-30 00:50:46 - pipeline - INFO - After duplicate handling: 40575 rows (one per hour)
+2026-11-30 00:50:46 - pipeline - WARNING - temp: 10 value(s) outside plausible range for Minnesota [220, 320] imputed with monthly median
+2026-11-30 00:50:46 - pipeline - WARNING - rain_1h: 1 value(s) outside physically plausible range [0, 9000] imputed with monthly median
+2026-11-30 00:50:46 - pipeline - INFO - snow_1h: no implausible values found
+2026-11-30 00:50:46 - pipeline - INFO - clouds_all: no implausible values found
+2026-11-30 00:50:46 - pipeline - INFO - traffic_volume: no implausible values found
+2026-11-30 00:50:46 - pipeline - WARNING - traffic_volume: 2 hour(s) with zero traffic (likely sensor outage); kept and flagged, not imputed
+2026-11-30 00:50:46 - pipeline - INFO - Saved data to C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\cleaned_traffic.csv: 40575 rows, 10 columns
+2026-11-30 00:50:46 - feature_engineering - INFO - Dataset shape before feature engineering: 40575 rows, 10 columns
+2026-11-30 00:50:46 - feature_engineering - INFO - Added time features: hour, day_of_week, month, is_weekend, hour_sin/cos, dow_sin/cos
+2026-11-30 00:50:46 - feature_engineering - INFO - Added is_holiday: 1203 hours flagged across 53 holiday dates (raw label marked only 53 hours)
+2026-11-30 00:50:46 - feature_engineering - INFO - One-hot encoded weather_main into 11 columns
+2026-11-30 00:50:46 - feature_engineering - INFO - Added weather indicators: is_precipitation (8680 hours), is_low_visibility (3408 hours)
+2026-11-30 00:50:46 - feature_engineering - INFO - Added temp_celsius (Kelvin - 273.15)
+2026-11-30 00:50:46 - feature_engineering - INFO - Added z-score scaled features: ['temp_scaled', 'clouds_all_scaled', 'rain_1h_log_scaled']
+2026-11-30 00:50:46 - feature_engineering - INFO - Added congestion_category (quartile-based): {'Low': 10144, 'Medium': 10144, 'High': 10145, 'Severe': 10142}
+2026-11-30 00:50:46 - feature_engineering - INFO - Dataset shape after feature engineering: 40575 rows, 37 columns
+2026-11-30 00:50:46 - pipeline - INFO - Saved data to C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 00:50:46 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\01_hourly_traffic_weekday_weekend.png
+2026-11-30 00:50:46 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\02_traffic_volume_distribution.png
+2026-11-30 00:50:46 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\03_traffic_by_weather.png
+2026-11-30 00:50:47 - visualizations - INFO - Saved figure: C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures\04_severe_congestion_heatmap.png
+2026-11-30 00:50:47 - visualizations - INFO - 4 figure(s) saved to C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\figures
+2026-11-30 00:50:47 - __main__ - INFO - Pipeline finished successfully
