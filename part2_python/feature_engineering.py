@@ -14,6 +14,13 @@ logger = logging.getLogger(__name__)
 PRECIPITATION_WEATHER = ["Rain", "Drizzle", "Snow", "Thunderstorm", "Squall"]
 LOW_VISIBILITY_WEATHER = ["Fog", "Mist", "Haze", "Smoke"]
 
+# Continuous variables to standardise with a z-score.
+SCALE_COLUMNS = ["temp", "clouds_all"]
+
+# Highly skewed variables: log-transformed with log(1 + x) before the
+# z-score. rain_1h is 0 mm in about 95% of hours, so a plain z-score would
+# produce extreme values (max ~72); the log transform reduces this (~20).
+LOG_SCALE_COLUMNS = ["rain_1h"]
 
 def add_time_features(df):
     """Add hour, day of week, month, weekend flag and cyclical encodings.
@@ -90,11 +97,57 @@ def add_weather_features(df):
     return df
 
 
+def _zscore(values):
+    """Return z-scores (mean 0, standard deviation 1), plus the mean and std."""
+    mean = np.mean(values)
+    std = np.std(values)
+    return (values - mean) / std, mean, std
+
+
+def add_scaled_features(df, columns=SCALE_COLUMNS, log_columns=LOG_SCALE_COLUMNS):
+    """Add z-score standardised versions of continuous variables (NumPy).
+
+    z = (value - mean) / standard deviation, giving a mean of 0 and a
+    standard deviation of 1, so variables in different units are comparable.
+    Highly skewed variables are first log-transformed with log(1 + x),
+    which compresses large values and handles zeros (log(1 + 0) = 0).
+
+    Note: the statistics are computed on the full dataset here. In Part 3
+    they should be fitted on the training set only, to avoid leakage.
+    """
+    df = df.copy()
+    created = []
+
+    for column in columns:
+        values = df[column].to_numpy(dtype=float)
+        if np.std(values) == 0:
+            logger.warning("%s has zero variance; scaled column not created", column)
+            continue
+        df[f"{column}_scaled"], mean, std = _zscore(values)
+        created.append(f"{column}_scaled")
+        logger.debug("%s: mean = %.4f, standard deviation = %.4f", column, mean, std)
+
+    for column in log_columns:
+        values = np.log1p(df[column].to_numpy(dtype=float))
+        if np.std(values) == 0:
+            logger.warning("%s has zero variance after log transform; scaled column not created",
+                           column)
+            continue
+        df[f"{column}_log_scaled"], mean, std = _zscore(values)
+        created.append(f"{column}_log_scaled")
+        logger.debug("%s: log1p mean = %.4f, standard deviation = %.4f; skewness %.1f -> %.1f",
+                     column, mean, std, df[column].skew(), df[f"{column}_log_scaled"].skew())
+
+    logger.info("Added z-score scaled features: %s", created)
+    return df
+
+
 def build_features(df):
     """Run all feature engineering steps, logging the shape before and after."""
     logger.info("Dataset shape before feature engineering: %d rows, %d columns", *df.shape)
     df = add_time_features(df)
     df = add_holiday_flag(df)
     df = add_weather_features(df)
+    df = add_scaled_features(df)
     logger.info("Dataset shape after feature engineering: %d rows, %d columns", *df.shape)
     return df
