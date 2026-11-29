@@ -22,6 +22,9 @@ SCALE_COLUMNS = ["temp", "clouds_all"]
 # produce extreme values (max ~72); the log transform reduces this (~20).
 LOG_SCALE_COLUMNS = ["rain_1h"]
 
+# Congestion categories, from lowest to highest traffic quartile.
+CONGESTION_LABELS = ["Low", "Medium", "High", "Severe"]
+
 def add_time_features(df):
     """Add hour, day of week, month, weekend flag and cyclical encodings.
 
@@ -142,6 +145,29 @@ def add_scaled_features(df, columns=SCALE_COLUMNS, log_columns=LOG_SCALE_COLUMNS
     return df
 
 
+def add_congestion_category(df, labels=CONGESTION_LABELS):
+    """Add a data-driven congestion category based on traffic_volume quartiles.
+
+    Logic (matching the Part 3 brief):
+        traffic_volume <= Q1        -> Low
+        Q1 < traffic_volume <= Q2   -> Medium
+        Q2 < traffic_volume <= Q3   -> High
+        traffic_volume > Q3         -> Severe
+    The thresholds come from the data itself, so each category holds about
+    25% of hours. Thresholds are logged at DEBUG as intermediate values.
+    """
+    df = df.copy()
+    q1, q2, q3 = df["traffic_volume"].quantile([0.25, 0.50, 0.75]).to_numpy()
+    logger.debug("Congestion quartile thresholds: Q1 = %.1f, Q2 = %.1f, Q3 = %.1f", q1, q2, q3)
+
+    bins = [-np.inf, q1, q2, q3, np.inf]
+    df["congestion_category"] = pd.cut(df["traffic_volume"], bins=bins, labels=labels)
+
+    counts = df["congestion_category"].value_counts().reindex(labels)
+    logger.info("Added congestion_category (quartile-based): %s", counts.to_dict())
+    return df
+
+
 def build_features(df):
     """Run all feature engineering steps, logging the shape before and after."""
     logger.info("Dataset shape before feature engineering: %d rows, %d columns", *df.shape)
@@ -149,5 +175,6 @@ def build_features(df):
     df = add_holiday_flag(df)
     df = add_weather_features(df)
     df = add_scaled_features(df)
+    df = add_congestion_category(df)
     logger.info("Dataset shape after feature engineering: %d rows, %d columns", *df.shape)
     return df
