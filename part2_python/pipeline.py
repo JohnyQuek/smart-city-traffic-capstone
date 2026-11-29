@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 # correctly regardless of which folder it is launched from.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DATA_PATH = PROJECT_ROOT / "data" / "raw" / "Metro_Interstate_Traffic_Volume.csv"
+OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+CLEANED_DATA_PATH = OUTPUT_DIR / "cleaned_traffic.csv"
 
 # Columns the raw dataset must contain before any processing can start.
 EXPECTED_COLUMNS = [
@@ -324,3 +326,26 @@ def handle_outliers(df, rules=OUTLIER_RULES):
     else:
         logger.info("traffic_volume: no zero-traffic hours found")
     return df
+
+
+def save_data(df, path=CLEANED_DATA_PATH):
+    """Save a DataFrame to CSV, creating the output folder if needed.
+
+    Logs an INFO message with the path, rows and columns on success.
+    On failure, logs an ERROR and re-raises so the entry point can stop
+    the pipeline gracefully.
+    """
+    path = Path(path)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(path, index=False)
+    except PermissionError:
+        logger.error("Permission denied when writing %s (is the file open in another program?)",
+                     path)
+        raise
+    except OSError:
+        logger.error("Could not write output file %s", path)
+        raise
+
+    logger.info("Saved cleaned data to %s: %d rows, %d columns", path, df.shape[0], df.shape[1])
+    return path
