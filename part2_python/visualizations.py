@@ -17,6 +17,8 @@ FIGURES_DIR = Path(__file__).resolve().parent / "figures"
 # Averages based on fewer hours than this are shown in grey as unreliable.
 MIN_HOURS_FOR_RELIABLE_MEAN = 30
 
+DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
 
 def save_figure(fig, filename, figures_dir=FIGURES_DIR):
     """Save a figure as PNG, log its path at INFO, and close it.
@@ -125,12 +127,45 @@ def plot_traffic_by_weather(df):
     return save_figure(fig, "03_traffic_by_weather.png")
 
 
+def plot_congestion_heatmap(df):
+    """Figure 4: share of hours in the 'Severe' congestion category, for
+    each combination of day of week and hour of day (heatmap)."""
+    severe_share = (df.assign(is_severe=(df["congestion_category"] == "Severe").astype(int))
+                      .pivot_table(index="day_of_week", columns="hour",
+                                   values="is_severe", aggfunc="mean") * 100)
+
+    fig, ax = plt.subplots(figsize=(12, 4.5))
+    image = ax.imshow(severe_share, aspect="auto", cmap="YlOrRd", vmin=0, vmax=100)
+
+    # Write the percentage in each cell (white text on dark cells)
+    for d in range(severe_share.shape[0]):
+        for h in range(severe_share.shape[1]):
+            value = severe_share.iloc[d, h]
+            ax.text(h, d, f"{value:.0f}", ha="center", va="center", fontsize=7,
+                    color="white" if value > 60 else "black")
+
+    ax.set_xticks(range(24))
+    ax.set_yticks(range(7))
+    ax.set_yticklabels(DAY_NAMES)
+    ax.set_xlabel("Hour of day")
+    ax.set_ylabel("Day of week")
+    ax.set_title("Share of Hours with Severe Congestion (%), by Day of Week and Hour")
+    colorbar = fig.colorbar(image, ax=ax)
+    colorbar.set_label("% of hours in 'Severe' category")
+
+    peak_day, peak_hour = severe_share.stack().idxmax()
+    logger.debug("Highest severe-congestion share: %s %02d:00 (%.0f%%)",
+                 DAY_NAMES[peak_day], peak_hour, severe_share.stack().max())
+    return save_figure(fig, "04_severe_congestion_heatmap.png")
+
+
 def create_all_figures(df):
     """Create and save all Task 3 figures; log a summary."""
     paths = [
         plot_hourly_weekday_weekend(df),
         plot_traffic_distribution(df),
         plot_traffic_by_weather(df),
+        plot_congestion_heatmap(df),
     ]
     logger.info("%d figure(s) saved to %s", len(paths), FIGURES_DIR)
     return paths
