@@ -14,6 +14,9 @@ logger = logging.getLogger(__name__)
 
 FIGURES_DIR = Path(__file__).resolve().parent / "figures"
 
+# Averages based on fewer hours than this are shown in grey as unreliable.
+MIN_HOURS_FOR_RELIABLE_MEAN = 30
+
 
 def save_figure(fig, filename, figures_dir=FIGURES_DIR):
     """Save a figure as PNG, log its path at INFO, and close it.
@@ -88,11 +91,46 @@ def plot_traffic_distribution(df):
     return save_figure(fig, "02_traffic_volume_distribution.png")
 
 
+def plot_traffic_by_weather(df):
+    """Figure 3: average traffic by weather condition, with the number of
+    hours behind each average. Conditions with fewer than
+    MIN_HOURS_FOR_RELIABLE_MEAN hours are shown in grey as unreliable."""
+    summary = (df.groupby("weather_main")["traffic_volume"]
+                 .agg(["mean", "count"])
+                 .sort_values("mean"))
+    overall_mean = df["traffic_volume"].mean()
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors = ["lightgray" if n < MIN_HOURS_FOR_RELIABLE_MEAN else "steelblue"
+              for n in summary["count"]]
+    bars = ax.barh(summary.index, summary["mean"], color=colors)
+    ax.axvline(overall_mean, color="firebrick", linestyle="--", linewidth=1.2,
+               label=f"Overall mean ({overall_mean:,.0f})")
+
+    # Label each bar with its average and number of hours
+    for bar, (mean, count) in zip(bars, summary[["mean", "count"]].itertuples(index=False)):
+        ax.text(bar.get_width() + 40, bar.get_y() + bar.get_height() / 2,
+                f"{mean:,.0f}  (n = {count:,})", va="center", fontsize=9)
+
+    ax.set_xlim(0, summary["mean"].max() * 1.25)
+    ax.set_xlabel("Average traffic volume (vehicles per hour)")
+    ax.set_ylabel("Weather condition")
+    ax.set_title("Average Hourly Traffic by Weather Condition")
+    ax.plot([], [], "s", color="lightgray",
+            label=f"Fewer than {MIN_HOURS_FOR_RELIABLE_MEAN} hours (unreliable)")
+    ax.legend(loc="lower right")
+    ax.grid(axis="x", alpha=0.3)
+
+    logger.debug("Average traffic by weather: %s", summary["mean"].round(0).to_dict())
+    return save_figure(fig, "03_traffic_by_weather.png")
+
+
 def create_all_figures(df):
     """Create and save all Task 3 figures; log a summary."""
     paths = [
         plot_hourly_weekday_weekend(df),
         plot_traffic_distribution(df),
+        plot_traffic_by_weather(df),
     ]
     logger.info("%d figure(s) saved to %s", len(paths), FIGURES_DIR)
     return paths
