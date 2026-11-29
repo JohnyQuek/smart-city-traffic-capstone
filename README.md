@@ -25,6 +25,12 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 
 ### How to run
 
+Install the required libraries first (Python 3.13 recommended):
+
+```
+python -m pip install -r requirements.txt
+```
+
 From the `part2_python` folder:
 
 ```
