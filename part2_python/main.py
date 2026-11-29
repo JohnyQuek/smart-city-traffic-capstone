@@ -59,6 +59,7 @@ def main():
 
     try:
         df = pipeline.load_raw_data()
+        df = pipeline.validate_schema(df)
     except Exception:
         # Top-level safety net: log the full error details, then exit
         # gracefully instead of crashing with an unhandled traceback.
