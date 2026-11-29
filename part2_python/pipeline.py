@@ -38,6 +38,9 @@ CATEGORICAL_RULES = {
     "weather_description": ("lower", "inconsistent case/whitespace standardised to lower case"),
 }
 
+# Expected format of the date_time column, e.g. "2012-10-02 09:00:00".
+DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+
 
 def load_raw_data(path=RAW_DATA_PATH):
     """Load the raw traffic CSV file into a DataFrame.
@@ -123,4 +126,52 @@ def standardise_categoricals(df, rules=CATEGORICAL_RULES):
 
         logger.debug("'%s' now has %d distinct values: %s",
                      column, cleaned.nunique(), sorted(cleaned.dropna().unique()))
+    return df
+
+
+def parse_datetime(df, column="date_time", fmt=DATETIME_FORMAT):
+    """Parse and validate the date/time column.
+
+    1. Convert text to datetime using an explicit format; values that do
+       not match become NaT. If none can be parsed: ERROR + ValueError.
+       If only some fail: WARNING and those rows are dropped.
+    2. Check timestamps fall exactly on the hour (flag only; rows kept).
+    3. Check chronological order; sort the rows if needed.
+    4. Log the resulting date range.
+    """
+    df = df.copy()
+    n_total = len(df)
+    df[column] = pd.to_datetime(df[column], format=fmt, errors="coerce")
+
+    # 1. Unparseable values
+    n_invalid = int(df[column].isna().sum())
+    if n_invalid == n_total:
+        logger.error("Could not parse any '%s' values with format %s", column, fmt)
+        raise ValueError(f"No valid values in '{column}' for format {fmt}")
+    if n_invalid > 0:
+        df = df.dropna(subset=[column]).reset_index(drop=True)
+        logger.warning("Dropped %d row(s) with unparseable '%s' values (not in format %s)",
+                       n_invalid, column, fmt)
+    else:
+        logger.info("Parsed '%s': all %d values valid (format %s)", column, n_total, fmt)
+
+    # 2. Timestamps on the hour
+    off_hour = (df[column].dt.minute != 0) | (df[column].dt.second != 0)
+    n_off_hour = int(off_hour.sum())
+    if n_off_hour > 0:
+        logger.warning("%d timestamp(s) do not fall exactly on the hour (rows kept)", n_off_hour)
+    else:
+        logger.info("All timestamps fall exactly on the hour")
+
+    # 3. Chronological order
+    if df[column].is_monotonic_increasing:
+        logger.info("Records are in chronological order")
+    else:
+        df = df.sort_values(column, kind="stable").reset_index(drop=True)
+        logger.warning("Records were not in chronological order; %d rows sorted by '%s'",
+                       len(df), column)
+
+    # 4. Date range
+    logger.info("Date range: %s to %s", df[column].min(), df[column].max())
+    logger.debug("Distinct days covered: %d", df[column].dt.normalize().nunique())
     return df
