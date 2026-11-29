@@ -63,6 +63,7 @@ def main():
         df = pipeline.standardise_categoricals(df)
         df = pipeline.parse_datetime(df)
         df = pipeline.remove_duplicates(df)
+        df = pipeline.handle_outliers(df)
     except Exception:
         # Top-level safety net: log the full error details, then exit
         # gracefully instead of crashing with an unhandled traceback.

@@ -50,6 +50,17 @@ WEATHER_SEVERITY = [
     "Fog", "Mist", "Haze", "Smoke", "Clouds", "Clear",
 ]
 
+# Plausible value ranges for numeric columns: (minimum, maximum, reason).
+# None means no limit on that side. Values outside the range are treated as
+# sensor errors and imputed with the median for the same calendar month.
+OUTLIER_RULES = {
+    "temp": (220, 320, "outside plausible range for Minnesota"),            # Kelvin; catches 0 K
+    "rain_1h": (0, 9000, "outside physically plausible range"),             # mm per hour
+    "snow_1h": (0, None, "negative snowfall is impossible"),
+    "clouds_all": (0, 100, "cloud cover must be 0-100%"),
+    "traffic_volume": (0, None, "negative traffic counts are impossible"),
+}
+
 
 def load_raw_data(path=RAW_DATA_PATH):
     """Load the raw traffic CSV file into a DataFrame.
@@ -252,4 +263,64 @@ def remove_duplicates(df, severity=WEATHER_SEVERITY):
                 n_temp_conflicts)
     logger.debug("Weather severity ranking (most to least severe): %s", severity)
     logger.info("After duplicate handling: %d rows (one per hour)", len(df))
+    return df
+
+
+def handle_outliers(df, rules=OUTLIER_RULES):
+    """Detect impossible values and impute them with the monthly median.
+
+    Loops over each numeric column in OUTLIER_RULES. Values outside the
+    plausible range are replaced with the median of valid values for the
+    same calendar month (not a single global value), so imputed values
+    respect seasonality. Zero traffic is flagged but not imputed, because
+    traffic_volume is the prediction target in Part 3.
+    """
+    df = df.copy()
+    month = df["date_time"].dt.month
+
+    for column, (low, high, reason) in rules.items():
+        invalid = pd.Series(False, index=df.index)
+        if low is not None:
+            invalid |= df[column] < low
+        if high is not None:
+            invalid |= df[column] > high
+
+        n_invalid = int(invalid.sum())
+        if n_invalid == 0:
+            logger.info("%s: no implausible values found", column)
+            continue
+
+        # Medians per calendar month, from valid values only
+        monthly_median = df.loc[~invalid, column].groupby(month[~invalid]).median()
+        global_median = df.loc[~invalid, column].median()
+        logger.debug("%s: monthly medians used for imputation: %s",
+                     column, monthly_median.round(2).to_dict())
+
+        if pd.api.types.is_integer_dtype(df[column]):
+            df[column] = df[column].astype(float)
+
+        # Fill each invalid value with its own month's median
+        for m in sorted(month[invalid].unique()):
+            mask = invalid & (month == m)
+            if m in monthly_median.index:
+                value = monthly_median[m]
+            else:
+                value = global_median
+                logger.warning("%s: no valid values for month %d; global median %.2f used instead",
+                               column, m, value)
+            df.loc[mask, column] = value
+            logger.debug("%s: month %d: %d value(s) imputed with %.2f",
+                         column, m, int(mask.sum()), value)
+
+        logger.warning("%s: %d value(s) %s [%s, %s] imputed with monthly median",
+                       column, n_invalid, reason, low, high)
+
+    # Zero traffic: implausible but kept, since imputing the target would
+    # invent values for the Part 3 models to learn from
+    n_zero = int((df["traffic_volume"] == 0).sum())
+    if n_zero > 0:
+        logger.warning("traffic_volume: %d hour(s) with zero traffic (likely sensor outage); "
+                       "kept and flagged, not imputed", n_zero)
+    else:
+        logger.info("traffic_volume: no zero-traffic hours found")
     return df
