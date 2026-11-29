@@ -18,6 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DATA_PATH = PROJECT_ROOT / "data" / "raw" / "Metro_Interstate_Traffic_Volume.csv"
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 CLEANED_DATA_PATH = OUTPUT_DIR / "cleaned_traffic.csv"
+FEATURED_DATA_PATH = OUTPUT_DIR / "featured_traffic.csv"
 
 # Columns the raw dataset must contain before any processing can start.
 EXPECTED_COLUMNS = [
@@ -347,5 +348,5 @@ def save_data(df, path=CLEANED_DATA_PATH):
         logger.error("Could not write output file %s", path)
         raise
 
-    logger.info("Saved cleaned data to %s: %d rows, %d columns", path, df.shape[0], df.shape[1])
+    logger.info("Saved data to %s: %d rows, %d columns", path, df.shape[0], df.shape[1])
     return path

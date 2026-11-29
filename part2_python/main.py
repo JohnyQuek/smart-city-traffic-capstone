@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pipeline
+import feature_engineering
 
 LOG_FILE = Path(__file__).resolve().parent / "pipeline.log"
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -65,6 +66,8 @@ def main():
         df = pipeline.remove_duplicates(df)
         df = pipeline.handle_outliers(df)
         pipeline.save_data(df)
+        df = feature_engineering.build_features(df)
+        pipeline.save_data(df, pipeline.FEATURED_DATA_PATH)
     except Exception:
         # Top-level safety net: log the full error details, then exit
         # gracefully instead of crashing with an unhandled traceback.
