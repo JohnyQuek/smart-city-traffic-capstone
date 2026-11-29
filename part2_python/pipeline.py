@@ -30,6 +30,14 @@ EXPECTED_COLUMNS = [
     "traffic_volume",
 ]
 
+# How each categorical column is standardised, following its dominant
+# convention in the raw data: (rule, reason used in the log message).
+CATEGORICAL_RULES = {
+    "holiday": ("strip", "surrounding whitespace removed"),
+    "weather_main": ("title", "inconsistent case/whitespace standardised to Title Case"),
+    "weather_description": ("lower", "inconsistent case/whitespace standardised to lower case"),
+}
+
 
 def load_raw_data(path=RAW_DATA_PATH):
     """Load the raw traffic CSV file into a DataFrame.
@@ -41,7 +49,10 @@ def load_raw_data(path=RAW_DATA_PATH):
 
     path = Path(path)
     try:
-        df = pd.read_csv(path)
+        # keep_default_na=False stops pandas treating the text "None" in the
+        # holiday column (meaning "not a holiday") as a missing value;
+        # only genuinely empty cells are treated as missing.
+        df = pd.read_csv(path, keep_default_na=False, na_values=[""])
     except FileNotFoundError:
         logger.error("Raw data file not found at %s.", path)
         raise
@@ -82,4 +93,34 @@ def validate_schema(df, expected_columns=EXPECTED_COLUMNS):
 
     logger.info("Schema validation passed: all %d expected columns present",
                 len(expected_columns))
+    return df
+
+
+def standardise_categoricals(df, rules=CATEGORICAL_RULES):
+    """Standardise inconsistent text values in the categorical columns.
+
+    Loops over each categorical column, applies its rule, and logs the
+    result separately per column: a WARNING with the number of values
+    changed and the reason, or an INFO message if nothing changed.
+    """
+    df = df.copy()
+    for column, (rule, reason) in rules.items():
+        original = df[column]
+        cleaned = original.str.strip()
+        if rule == "lower":
+            cleaned = cleaned.str.lower()
+        elif rule == "title":
+            cleaned = cleaned.str.title()
+
+        # fillna("") makes the comparison safe if any values are missing
+        n_changed = int((cleaned.fillna("") != original.fillna("")).sum())
+        df[column] = cleaned
+
+        if n_changed > 0:
+            logger.warning("Standardised %d value(s) in '%s' (%s)", n_changed, column, reason)
+        else:
+            logger.info("'%s': no inconsistent values found", column)
+
+        logger.debug("'%s' now has %d distinct values: %s",
+                     column, cleaned.nunique(), sorted(cleaned.dropna().unique()))
     return df
