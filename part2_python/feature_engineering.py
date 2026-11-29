@@ -35,9 +35,32 @@ def add_time_features(df):
     return df
 
 
+def add_holiday_flag(df):
+    """Add is_holiday = 1 for every hour of a holiday date.
+
+    In the raw data the holiday name appears only on the 00:00 record of
+    each holiday (all other hours say "None"), as found in Part 1. The flag
+    is therefore based on the holiday dates, not the label itself, so that
+    all hours of a holiday are flagged rather than only midnight.
+    """
+    df = df.copy()
+    dates = df["date_time"].dt.normalize()
+    holiday_dates = dates[df["holiday"] != "None"].unique()
+    df["is_holiday"] = dates.isin(holiday_dates).astype(int)
+
+    n_labelled = int((df["holiday"] != "None").sum())
+    logger.info("Added is_holiday: %d hours flagged across %d holiday dates "
+                "(raw label marked only %d hours)",
+                df["is_holiday"].sum(), len(holiday_dates), n_labelled)
+    logger.debug("Holidays found: %s",
+                 sorted(df.loc[df["holiday"] != "None", "holiday"].unique()))
+    return df
+
+
 def build_features(df):
     """Run all feature engineering steps, logging the shape before and after."""
     logger.info("Dataset shape before feature engineering: %d rows, %d columns", *df.shape)
     df = add_time_features(df)
+    df = add_holiday_flag(df)
     logger.info("Dataset shape after feature engineering: %d rows, %d columns", *df.shape)
     return df
