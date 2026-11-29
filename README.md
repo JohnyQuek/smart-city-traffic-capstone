@@ -12,7 +12,8 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 | `part1_data_analytics/statistics/` | Excel workbook: descriptive statistics, correlation and probability analysis (Tasks 2–3) |
 | `part1_data_analytics/powerbi/` | Power BI traffic intelligence dashboard (Task 4) |
 | `part1_data_analytics/insights_report.pdf` | Part 1 Data Analytics Insights Report |
-| `part2_python/` | Python data pipeline, feature engineering, visualisations and CLI app *(in progress)* |
+| `part2_python/` | Python data pipeline, feature engineering, visualisations and CLI app |
+| `part2_python/part2_report.pdf` | Part 2 report: methodology and findings |
 | `part3_machine_learning/` | Machine learning models, MLOps and responsible AI *(in progress)* |
 
 ## Tools used
@@ -23,29 +24,39 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 
 ## Part 2 – Python Data Pipeline
 
-### How to run
+### How to reproduce Part 2
 
-Install the required libraries first (Python 3.13 recommended):
+1. **Get the code:** clone or download this repository.
+2. **Install Python 3.13** (tested with 3.13.5).
+3. **Install the libraries.** From the `part2_python` folder:
+   ```
+   python -m pip install -r requirements.txt
+   ```
+4. **Run the pipeline** (reads `data/raw/Metro_Interstate_Traffic_Volume.csv`):
+   ```
+   python main.py           # normal run (INFO and above)
+   python main.py --debug   # debug run (also shows DEBUG messages)
+   ```
+   This cleans the data, engineers features, saves both datasets to
+   `output/`, saves four figures to `figures/` and writes `pipeline.log`.
+5. **Query the results with the CLI app** (see Task 4 below), e.g.:
+   ```
+   python cli_app/traffic_cli.py compare
+   ```
 
-```
-python -m pip install -r requirements.txt
-```
+All paths are worked out relative to the scripts, so commands work from any
+folder, as long as the repository's folder structure is kept.
 
-From the `part2_python` folder:
-
-```
-python main.py           # normal run (INFO and above)
-python main.py --debug   # debug run (also shows DEBUG messages)
-```
-
-Outputs:
+### Outputs
 
 | Location | Contents |
 |---|---|
 | `output/cleaned_traffic.csv` | Cleaned data: 40,575 rows (one per hour), 10 columns |
 | `output/featured_traffic.csv` | Cleaned data plus engineered features: 40,575 rows, 37 columns |
 | `figures/` | Four PNG visualisations (see below) |
-| `pipeline.log` | Log of the most recent pipeline run |
+| `pipeline.log` | Sample log from a normal pipeline run (INFO and WARNING) |
+| `pipeline_debug.log` | Sample log from a `--debug` run, including DEBUG intermediate values |
+| `cli_app/cli.log` | Sample CLI session log, including invalid-input examples |
 
 ### Module structure
 
@@ -56,6 +67,7 @@ Outputs:
 | `feature_engineering.py` | Task 2: create ML-ready features |
 | `visualizations.py` | Task 3: create and save Matplotlib figures |
 | `cli_app/traffic_cli.py` | Task 4: command-line app for querying the processed data (separate entry point) |
+| `requirements.txt` | Pinned library versions |
 
 ### Pipeline steps (Task 1)
 
