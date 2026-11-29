@@ -32,12 +32,14 @@ python main.py           # normal run (INFO and above)
 python main.py --debug   # debug run (also shows DEBUG messages)
 ```
 
-Outputs (in `part2_python/output/`):
+Outputs:
 
-| File | Contents |
+| Location | Contents |
 |---|---|
-| `cleaned_traffic.csv` | Cleaned data: 40,575 rows (one per hour), 10 columns |
-| `featured_traffic.csv` | Cleaned data plus engineered features: 40,575 rows, 37 columns |
+| `output/cleaned_traffic.csv` | Cleaned data: 40,575 rows (one per hour), 10 columns |
+| `output/featured_traffic.csv` | Cleaned data plus engineered features: 40,575 rows, 37 columns |
+| `figures/` | Four PNG visualisations (see below) |
+| `pipeline.log` | Log of the most recent run |
 
 ### Module structure
 
@@ -46,6 +48,7 @@ Outputs (in `part2_python/output/`):
 | `main.py` | Entry point: configures logging, runs all stages in order |
 | `pipeline.py` | Task 1: load, validate, clean and save data |
 | `feature_engineering.py` | Task 2: create ML-ready features |
+| `visualizations.py` | Task 3: create and save Matplotlib figures |
 
 ### Pipeline steps (Task 1)
 
@@ -88,20 +91,12 @@ absolute standard rather than relative to the data.
 dataset in Part 2. In Part 3, scaling should be fitted on the training set
 only to avoid data leakage.
 
-### Logging configuration
+### Visualisations (Task 3)
 
-- Every module uses its own logger: `logging.getLogger(__name__)`.
-- Handlers are configured **only** in the entry point (`main.py`) and attached
-  to the top-level logger, so all module loggers propagate to them. Messages are
-  never logged through the root logger directly.
-- Logs are written to **both** the console and `part2_python/pipeline.log`
-  (overwritten on each run, UTF-8).
-- Format: `timestamp - module name - level - message`
-- Levels:
+Saved to `part2_python/figures/`:
 
-| Level | Used for |
+| File | Shows |
 |---|---|
-| DEBUG | Intermediate values (e.g. monthly medians, quartile thresholds, scaling means/standard deviations); shown only with `--debug` |
-| INFO | Normal milestones (data loaded, step completed, dataset shape before/after feature engineering, file saved) |
-| WARNING | Recoverable changes (rows dropped, merged or imputed, with counts and reasons) |
-| ERROR | Failures that stop the pipeline; logged with traceback before a graceful exit |
+| `01_hourly_traffic_weekday_weekend.png` | Average traffic by hour: weekday commuter peaks (07:00, 16:00) vs a flatter weekend midday plateau |
+| `02_traffic_volume_distribution.png` | Multi-modal distribution of hourly volume, with congestion quartile thresholds and the mean |
+| `03_traffic_by_weather.png` | Average traffic by weather condition, with the number of hours
