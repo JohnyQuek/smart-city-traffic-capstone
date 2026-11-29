@@ -9,6 +9,9 @@ answers (printed) plus any problems.
 Run from the part2_python folder, e.g.:
     python cli_app/traffic_cli.py --help
     python cli_app/traffic_cli.py query --datetime "2016-07-04 14:00"
+    python cli_app/traffic_cli.py peak --top 5 --days weekday
+    python cli_app/traffic_cli.py compare
+    python cli_app/traffic_cli.py recommend --day Fri --start-hour 7 --end-hour 18
 """
 import argparse
 import logging
@@ -24,6 +27,10 @@ LOG_FILE = APP_DIR / "cli.log"
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 QUERY_DATETIME_FORMAT = "%Y-%m-%d %H:%M"
+DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+FULL_DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+DEFAULT_START_HOUR = 6   # default travel window: 06:00 ...
+DEFAULT_END_HOUR = 21    # ... to 22:00 (21 = last hour included)
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +83,37 @@ def parse_query_datetime(text):
         raise CLIError("invalid date/time") from error
 
 
+def positive_int(text):
+    """argparse type: accept only whole numbers of 1 or more."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{text}' is not a whole number")
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {value}")
+    return value
+
+
+def hour_of_day(text):
+    """argparse type: accept only whole-number hours from 0 to 23."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{text}' is not a whole number")
+    if not 0 <= value <= 23:
+        raise argparse.ArgumentTypeError(f"hour must be between 0 and 23, got {value}")
+    return value
+
+
+def filter_day_type(df, days):
+    """Keep all days, weekdays only or weekends only."""
+    if days == "weekday":
+        return df[df["is_weekend"] == 0]
+    if days == "weekend":
+        return df[df["is_weekend"] == 1]
+    return df
+
+
 def cmd_query(df, args):
     """Show traffic and weather for a specific hour."""
     target = parse_query_datetime(args.datetime)
@@ -104,26 +142,6 @@ def cmd_query(df, args):
         print(f"  Public holiday  : {names.iloc[0] if not names.empty else 'Yes'}")
 
 
-def positive_int(text):
-    """argparse type: accept only whole numbers of 1 or more."""
-    try:
-        value = int(text)
-    except ValueError:
-        raise argparse.ArgumentTypeError(f"'{text}' is not a whole number")
-    if value < 1:
-        raise argparse.ArgumentTypeError(f"must be 1 or more, got {value}")
-    return value
-
-
-def filter_day_type(df, days):
-    """Keep all days, weekdays only or weekends only."""
-    if days == "weekday":
-        return df[df["is_weekend"] == 0]
-    if days == "weekend":
-        return df[df["is_weekend"] == 1]
-    return df
-
-
 def cmd_peak(df, args):
     """Show the busiest hours of the day, by average traffic."""
     subset = filter_day_type(df, args.days)
@@ -138,7 +156,6 @@ def cmd_peak(df, args):
     print(f"  {'Rank':<5}{'Hour':<8}{'Avg vehicles/hour':>18}{'% severe':>10}")
     for rank, (hour, row) in enumerate(top.iterrows(), start=1):
         print(f"  {rank:<5}{hour:02d}:00   {row['avg_traffic']:>18,.0f}{row['severe_share']:>9.0f}%")
-
 
 
 def cmd_compare(df, args):
@@ -171,6 +188,36 @@ def cmd_compare(df, args):
           f"{'lower' if difference < 0 else 'higher'} than weekday traffic.")
 
 
+def cmd_recommend(df, args):
+    """Recommend the quietest travel hours for a day of the week."""
+    if args.start_hour > args.end_hour:
+        logger.error("Invalid travel window: --start-hour (%d) is after --end-hour (%d)",
+                     args.start_hour, args.end_hour)
+        raise CLIError("invalid travel window")
+
+    day_index = DAY_NAMES.index(args.day)
+    subset = df[(df["day_of_week"] == day_index)
+                & df["hour"].between(args.start_hour, args.end_hour)]
+    hourly = subset.groupby("hour")["traffic_volume"].mean().sort_values()
+    logger.debug("%s hourly averages (%02d:00-%02d:00): %s", args.day, args.start_hour,
+                 args.end_hour + 1, hourly.round(0).to_dict())
+
+    quietest = hourly.head(args.top)
+    busiest = hourly.tail(2).sort_values(ascending=False)
+    day_name = FULL_DAY_NAMES[day_index]
+
+    print(f"Recommended travel times for a {day_name} "
+          f"(between {args.start_hour:02d}:00 and {args.end_hour + 1:02d}:00):")
+    for hour, value in quietest.items():
+        print(f"  {hour:02d}:00-{hour + 1:02d}:00  average {value:,.0f} vehicles/hour")
+    print("Avoid: " + ", ".join(f"{hour:02d}:00 ({value:,.0f})" for hour, value in busiest.items()))
+
+    best_hour, best_value = quietest.index[0], quietest.iloc[0]
+    print(f"For a {day_name} journey, consider travelling between {best_hour:02d}:00 and "
+          f"{best_hour + 1:02d}:00, when historical traffic volumes are typically lowest "
+          f"(about {best_value:,.0f} vehicles/hour).")
+
+
 class LoggingArgumentParser(argparse.ArgumentParser):
     """ArgumentParser that also logs invalid command-line input as an ERROR.
 
@@ -192,12 +239,24 @@ def build_parser():
     query = subparsers.add_parser("query", help="traffic and weather for a specific hour")
     query.add_argument("--datetime", required=True,
                        help='date and hour, format "YYYY-MM-DD HH:MM", e.g. "2016-07-04 14:00"')
+
     peak = subparsers.add_parser("peak", help="busiest hours of the day (high-traffic periods)")
     peak.add_argument("--top", type=positive_int, default=5,
                       help="number of hours to show (default: 5)")
     peak.add_argument("--days", choices=["all", "weekday", "weekend"], default="all",
                       help="which days to include (default: all)")
+
     subparsers.add_parser("compare", help="compare weekday and weekend traffic")
+
+    recommend = subparsers.add_parser("recommend", help="quietest travel times for a day of the week")
+    recommend.add_argument("--day", required=True, choices=DAY_NAMES,
+                           help="day of the week, e.g. Fri")
+    recommend.add_argument("--top", type=positive_int, default=3,
+                           help="number of travel windows to suggest (default: 3)")
+    recommend.add_argument("--start-hour", type=hour_of_day, default=DEFAULT_START_HOUR,
+                           help=f"earliest hour to consider, 0-23 (default: {DEFAULT_START_HOUR})")
+    recommend.add_argument("--end-hour", type=hour_of_day, default=DEFAULT_END_HOUR,
+                           help=f"latest hour to consider, 0-23 (default: {DEFAULT_END_HOUR})")
     return parser
 
 
@@ -205,6 +264,7 @@ COMMANDS = {
     "query": cmd_query,
     "peak": cmd_peak,
     "compare": cmd_compare,
+    "recommend": cmd_recommend,
 }
 
 
