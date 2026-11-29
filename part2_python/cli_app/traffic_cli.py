@@ -140,6 +140,37 @@ def cmd_peak(df, args):
         print(f"  {rank:<5}{hour:02d}:00   {row['avg_traffic']:>18,.0f}{row['severe_share']:>9.0f}%")
 
 
+
+def cmd_compare(df, args):
+    """Compare weekday and weekend traffic."""
+    rows = []
+    for label, is_weekend in [("Weekday", 0), ("Weekend", 1)]:
+        subset = df[df["is_weekend"] == is_weekend]
+        hourly = subset.groupby("hour")["traffic_volume"].mean()
+        rows.append({
+            "label": label,
+            "hours": len(subset),
+            "average": subset["traffic_volume"].mean(),
+            "peak_hour": hourly.idxmax(),
+            "peak_value": hourly.max(),
+            "severe_share": (subset["congestion_category"] == "Severe").mean() * 100,
+        })
+        logger.debug("%s: %d hours analysed", label, len(subset))
+
+    weekday, weekend = rows
+    difference = (weekend["average"] - weekday["average"]) / weekday["average"] * 100
+
+    print("Weekday vs weekend traffic:")
+    print(f"  {'':<26}{'Weekday':>12}{'Weekend':>12}")
+    print(f"  {'Hours analysed':<26}{weekday['hours']:>12,}{weekend['hours']:>12,}")
+    print(f"  {'Average vehicles/hour':<26}{weekday['average']:>12,.0f}{weekend['average']:>12,.0f}")
+    print(f"  {'Busiest hour':<26}{weekday['peak_hour']:>9d}:00{weekend['peak_hour']:>9d}:00")
+    print(f"  {'Busiest hour average':<26}{weekday['peak_value']:>12,.0f}{weekend['peak_value']:>12,.0f}")
+    print(f"  {'% hours severe congestion':<26}{weekday['severe_share']:>11.1f}%{weekend['severe_share']:>11.1f}%")
+    print(f"Weekend traffic averages {abs(difference):.0f}% "
+          f"{'lower' if difference < 0 else 'higher'} than weekday traffic.")
+
+
 class LoggingArgumentParser(argparse.ArgumentParser):
     """ArgumentParser that also logs invalid command-line input as an ERROR.
 
@@ -166,12 +197,14 @@ def build_parser():
                       help="number of hours to show (default: 5)")
     peak.add_argument("--days", choices=["all", "weekday", "weekend"], default="all",
                       help="which days to include (default: all)")
+    subparsers.add_parser("compare", help="compare weekday and weekend traffic")
     return parser
 
 
 COMMANDS = {
     "query": cmd_query,
     "peak": cmd_peak,
+    "compare": cmd_compare,
 }
 
 
