@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pipeline
 import feature_engineering
+import visualizations
 
 LOG_FILE = Path(__file__).resolve().parent / "pipeline.log"
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -43,7 +44,10 @@ def setup_logging(debug=False):
     root_logger.setLevel(level)
     root_logger.addHandler(console_handler)
     root_logger.addHandler(file_handler)
-
+    
+    # Matplotlib logs many internal DEBUG messages (e.g. font loading);
+    # limit it to WARNING so debug runs show only this project's messages.
+    logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
 def parse_args():
     """Read command-line options."""
@@ -68,6 +72,7 @@ def main():
         pipeline.save_data(df)
         df = feature_engineering.build_features(df)
         pipeline.save_data(df, pipeline.FEATURED_DATA_PATH)
+        visualizations.create_all_figures(df)
     except Exception:
         # Top-level safety net: log the full error details, then exit
         # gracefully instead of crashing with an unhandled traceback.
