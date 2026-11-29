@@ -6,8 +6,13 @@ Logging handlers are configured in the entry-point script (main.py).
 import logging
 
 import numpy as np
+import pandas as pd
 
 logger = logging.getLogger(__name__)
+
+# Weather conditions grouped into derived indicators.
+PRECIPITATION_WEATHER = ["Rain", "Drizzle", "Snow", "Thunderstorm", "Squall"]
+LOW_VISIBILITY_WEATHER = ["Fog", "Mist", "Haze", "Smoke"]
 
 
 def add_time_features(df):
@@ -57,10 +62,39 @@ def add_holiday_flag(df):
     return df
 
 
+def add_weather_features(df):
+    """Encode weather_main and add derived weather indicators.
+
+    - One-hot encoding of weather_main: one 0/1 column per condition
+      (e.g. weather_Rain), so models do not assume an order between
+      categories. The original weather_main column is kept for reference.
+    - is_precipitation: 1 if rain, drizzle, snow, thunderstorm or squall.
+    - is_low_visibility: 1 if fog, mist, haze or smoke (used by the Part 3
+      accident-risk proxy label).
+    - temp_celsius: temperature converted from Kelvin.
+    """
+    df = df.copy()
+
+    weather_dummies = pd.get_dummies(df["weather_main"], prefix="weather", dtype=int)
+    df = pd.concat([df, weather_dummies], axis=1)
+    logger.info("One-hot encoded weather_main into %d columns", weather_dummies.shape[1])
+    logger.debug("Weather columns created: %s", list(weather_dummies.columns))
+
+    df["is_precipitation"] = df["weather_main"].isin(PRECIPITATION_WEATHER).astype(int)
+    df["is_low_visibility"] = df["weather_main"].isin(LOW_VISIBILITY_WEATHER).astype(int)
+    logger.info("Added weather indicators: is_precipitation (%d hours), is_low_visibility (%d hours)",
+                df["is_precipitation"].sum(), df["is_low_visibility"].sum())
+
+    df["temp_celsius"] = df["temp"] - 273.15
+    logger.info("Added temp_celsius (Kelvin - 273.15)")
+    return df
+
+
 def build_features(df):
     """Run all feature engineering steps, logging the shape before and after."""
     logger.info("Dataset shape before feature engineering: %d rows, %d columns", *df.shape)
     df = add_time_features(df)
     df = add_holiday_flag(df)
+    df = add_weather_features(df)
     logger.info("Dataset shape after feature engineering: %d rows, %d columns", *df.shape)
     return df
