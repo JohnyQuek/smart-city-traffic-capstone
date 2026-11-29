@@ -18,7 +18,7 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 ## Tools used
 
 - **Part 1:** SQLite (DB Browser for SQLite), Microsoft Excel, Power BI Desktop
-- **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, logging)
+- **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, argparse, logging)
 - **Part 3:** *(to be added)*
 
 ## Part 2 – Python Data Pipeline
@@ -39,16 +39,17 @@ Outputs:
 | `output/cleaned_traffic.csv` | Cleaned data: 40,575 rows (one per hour), 10 columns |
 | `output/featured_traffic.csv` | Cleaned data plus engineered features: 40,575 rows, 37 columns |
 | `figures/` | Four PNG visualisations (see below) |
-| `pipeline.log` | Log of the most recent run |
+| `pipeline.log` | Log of the most recent pipeline run |
 
 ### Module structure
 
 | File | Role |
 |---|---|
-| `main.py` | Entry point: configures logging, runs all stages in order |
+| `main.py` | Pipeline entry point: configures logging, runs all stages in order |
 | `pipeline.py` | Task 1: load, validate, clean and save data |
 | `feature_engineering.py` | Task 2: create ML-ready features |
 | `visualizations.py` | Task 3: create and save Matplotlib figures |
+| `cli_app/traffic_cli.py` | Task 4: command-line app for querying the processed data (separate entry point) |
 
 ### Pipeline steps (Task 1)
 
@@ -99,4 +100,55 @@ Saved to `part2_python/figures/`:
 |---|---|
 | `01_hourly_traffic_weekday_weekend.png` | Average traffic by hour: weekday commuter peaks (07:00, 16:00) vs a flatter weekend midday plateau |
 | `02_traffic_volume_distribution.png` | Multi-modal distribution of hourly volume, with congestion quartile thresholds and the mean |
-| `03_traffic_by_weather.png` | Average traffic by weather condition, with the number of hours
+| `03_traffic_by_weather.png` | Average traffic by weather condition, with the number of hours behind each average (conditions with < 30 hours shown in grey) |
+| `04_severe_congestion_heatmap.png` | % of hours in the 'Severe' category by day of week and hour: weekday peaks 06:00–08:00 and 15:00–17:00 |
+
+Interpretations of each figure are in the Part 2 report.
+
+### Mini traffic analytics app (Task 4)
+
+Queries the processed dataset (`output/featured_traffic.csv`), so run
+`python main.py` first. From the `part2_python` folder:
+
+```
+python cli_app/traffic_cli.py --help
+```
+
+| Command | Example | Returns |
+|---|---|---|
+| `query` | `python cli_app/traffic_cli.py query --datetime "2016-07-04 14:00"` | Traffic volume, congestion category, weather, temperature and holiday for a specific hour |
+| `peak` | `python cli_app/traffic_cli.py peak --top 5 --days weekday` | The busiest hours of the day by average traffic, with % of hours in severe congestion (`--days`: all, weekday, weekend) |
+| `compare` | `python cli_app/traffic_cli.py compare` | Weekday vs weekend: average traffic, busiest hour and % severe congestion |
+| `recommend` | `python cli_app/traffic_cli.py recommend --day Fri --start-hour 7 --end-hour 18` | Quietest travel windows for a day of the week, hours to avoid, and a plain-language recommendation |
+
+Add `--debug` before the command (e.g. `python cli_app/traffic_cli.py --debug peak`)
+to show DEBUG messages.
+
+**Invalid input** (e.g. a malformed date such as `2016-13-45 14:00`, `--top 0`,
+an unknown day, or a start hour after the end hour) produces a clear ERROR
+message and exits without a traceback.
+
+### Logging configuration
+
+- Every module uses its own logger: `logging.getLogger(__name__)`.
+- Handlers are configured **only** in the entry points (`main.py` and
+  `cli_app/traffic_cli.py`) and attached to the top-level logger, so all module
+  loggers propagate to them. Messages are never logged through the root logger
+  directly.
+- Format: `timestamp - module name - level - message`
+- **Pipeline (`main.py`):** logs to **both** the console and
+  `part2_python/pipeline.log` (overwritten on each run, UTF-8). Matplotlib's own
+  logger is limited to WARNING so that debug runs show only this project's
+  messages.
+- **CLI app (`traffic_cli.py`):** logs INFO and above to `cli_app/cli.log`
+  (appended, as an audit trail of every command and its arguments); only
+  WARNING and above appear on the console, so users see the answers plus any
+  problems. `print()` is used only for the answers to user commands.
+- Levels:
+
+| Level | Used for |
+|---|---|
+| DEBUG | Intermediate values (e.g. monthly medians, quartile thresholds, scaling means/standard deviations, peak hours); shown only with `--debug` |
+| INFO | Normal milestones (data loaded, step completed, dataset shape before/after feature engineering, file and figure saved with path, CLI command invoked with arguments) |
+| WARNING | Recoverable changes or issues (rows dropped, merged or imputed, with counts and reasons; CLI query with no matching record) |
+| ERROR | Failures that stop the pipeline (logged with traceback before a graceful exit); invalid CLI input (clear message, no traceback) |
