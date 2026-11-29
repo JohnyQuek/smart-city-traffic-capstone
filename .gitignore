@@ -9,3 +9,6 @@ desktop.ini
 __pycache__/
 .venv/
 *.pyc
+
+# VS Code editor settings
+.vscode/
