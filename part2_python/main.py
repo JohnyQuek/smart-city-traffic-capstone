@@ -62,6 +62,7 @@ def main():
         df = pipeline.validate_schema(df)
         df = pipeline.standardise_categoricals(df)
         df = pipeline.parse_datetime(df)
+        df = pipeline.remove_duplicates(df)
     except Exception:
         # Top-level safety net: log the full error details, then exit
         # gracefully instead of crashing with an unhandled traceback.

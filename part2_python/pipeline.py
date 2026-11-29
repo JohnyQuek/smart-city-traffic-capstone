@@ -41,6 +41,15 @@ CATEGORICAL_RULES = {
 # Expected format of the date_time column, e.g. "2012-10-02 09:00:00".
 DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 
+# Weather conditions ranked from most to least severe. When one hour has
+# several weather records, the most severe condition is kept, as it best
+# reflects driving conditions in that hour (and matters for Part 3's
+# accident-risk proxy).
+WEATHER_SEVERITY = [
+    "Thunderstorm", "Squall", "Snow", "Rain", "Drizzle",
+    "Fog", "Mist", "Haze", "Smoke", "Clouds", "Clear",
+]
+
 
 def load_raw_data(path=RAW_DATA_PATH):
     """Load the raw traffic CSV file into a DataFrame.
@@ -174,4 +183,73 @@ def parse_datetime(df, column="date_time", fmt=DATETIME_FORMAT):
     # 4. Date range
     logger.info("Date range: %s to %s", df[column].min(), df[column].max())
     logger.debug("Distinct days covered: %d", df[column].dt.normalize().nunique())
+    return df
+
+
+def remove_duplicates(df, severity=WEATHER_SEVERITY):
+    """Remove exact duplicates, then merge records sharing a timestamp.
+
+    1. Exact duplicate rows (identical in every column) are removed.
+    2. Hours recorded more than once (one row per weather condition) are
+       merged into a single row per hour:
+       - the record with the most severe weather_main is kept;
+       - temp is averaged across that hour's records;
+       - n_weather_conditions records how many conditions were reported.
+    """
+    df = df.copy()
+
+    # 1. Exact duplicate rows
+    n_exact = int(df.duplicated().sum())
+    if n_exact > 0:
+        df = df.drop_duplicates().reset_index(drop=True)
+        logger.warning("Removed %d exact duplicate row(s) (identical in every column)", n_exact)
+    else:
+        logger.info("No exact duplicate rows found")
+
+    # 2. Hours with more than one record
+    rows_per_hour = df.groupby("date_time")["date_time"].transform("size")
+    n_multi_hours = int(df.loc[rows_per_hour > 1, "date_time"].nunique())
+    if n_multi_hours == 0:
+        logger.info("Each timestamp appears once; no hourly merging needed")
+        df["n_weather_conditions"] = 1
+        return df
+
+    # Traffic should be identical within an hour; flag it if not
+    n_traffic_conflicts = int((df.groupby("date_time")["traffic_volume"].nunique() > 1).sum())
+    if n_traffic_conflicts > 0:
+        logger.warning("%d hour(s) have conflicting traffic_volume values; "
+                       "the most severe weather record's value is kept", n_traffic_conflicts)
+    else:
+        logger.info("traffic_volume is consistent across records sharing a timestamp")
+
+    # Rank each record's weather severity (0 = most severe)
+    rank = {condition: i for i, condition in enumerate(severity)}
+    df["_severity"] = df["weather_main"].map(rank)
+    unknown = sorted(df.loc[df["_severity"].isna(), "weather_main"].unique())
+    if unknown:
+        logger.warning("Weather condition(s) not in severity ranking, treated as least severe: %s",
+                       unknown)
+    df["_severity"] = df["_severity"].fillna(len(severity))
+
+    # Hour-level values computed before merging
+    n_temp_conflicts = int((df.groupby("date_time")["temp"].nunique() > 1).sum())
+    hourly_temp = df.groupby("date_time")["temp"].mean()
+    n_conditions = df.groupby("date_time").size()
+
+    # Keep the most severe record per hour
+    n_before = len(df)
+    df = (df.sort_values(["date_time", "_severity"], kind="stable")
+            .drop_duplicates(subset="date_time", keep="first")
+            .drop(columns="_severity")
+            .reset_index(drop=True))
+    df["temp"] = df["date_time"].map(hourly_temp)
+    df["n_weather_conditions"] = df["date_time"].map(n_conditions)
+
+    logger.warning("Merged %d row(s) sharing a timestamp into %d hour(s): "
+                   "one row per hour, most severe weather kept",
+                   n_before - len(df), n_multi_hours)
+    logger.info("Temperature averaged within %d hour(s) where duplicate records differed",
+                n_temp_conflicts)
+    logger.debug("Weather severity ranking (most to least severe): %s", severity)
+    logger.info("After duplicate handling: %d rows (one per hour)", len(df))
     return df
