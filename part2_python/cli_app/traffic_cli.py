@@ -104,26 +104,81 @@ def cmd_query(df, args):
         print(f"  Public holiday  : {names.iloc[0] if not names.empty else 'Yes'}")
 
 
+def positive_int(text):
+    """argparse type: accept only whole numbers of 1 or more."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{text}' is not a whole number")
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {value}")
+    return value
+
+
+def filter_day_type(df, days):
+    """Keep all days, weekdays only or weekends only."""
+    if days == "weekday":
+        return df[df["is_weekend"] == 0]
+    if days == "weekend":
+        return df[df["is_weekend"] == 1]
+    return df
+
+
+def cmd_peak(df, args):
+    """Show the busiest hours of the day, by average traffic."""
+    subset = filter_day_type(df, args.days)
+    hourly = (subset.groupby("hour")
+                    .agg(avg_traffic=("traffic_volume", "mean"),
+                         severe_share=("congestion_category", lambda c: (c == "Severe").mean() * 100))
+                    .sort_values("avg_traffic", ascending=False))
+    top = hourly.head(args.top)
+    logger.debug("Hourly averages computed for %d hours (%s)", len(hourly), args.days)
+
+    print(f"Top {len(top)} busiest hours ({args.days} days, average traffic):")
+    print(f"  {'Rank':<5}{'Hour':<8}{'Avg vehicles/hour':>18}{'% severe':>10}")
+    for rank, (hour, row) in enumerate(top.iterrows(), start=1):
+        print(f"  {rank:<5}{hour:02d}:00   {row['avg_traffic']:>18,.0f}{row['severe_share']:>9.0f}%")
+
+
+class LoggingArgumentParser(argparse.ArgumentParser):
+    """ArgumentParser that also logs invalid command-line input as an ERROR.
+
+    argparse rejects bad arguments (e.g. --top 0, an unknown --days value)
+    with a short usage message; this records the problem in cli.log too.
+    """
+
+    def error(self, message):
+        logger.error("Invalid command-line input: %s", message)
+        super().error(message)  # prints usage + message, exits with code 2
+
+
 def build_parser():
     """Define the commands and their arguments."""
-    parser = argparse.ArgumentParser(description="Query the processed I-94 traffic dataset.")
+    parser = LoggingArgumentParser(description="Query the processed I-94 traffic dataset.")
     parser.add_argument("--debug", action="store_true", help="show DEBUG-level log messages")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     query = subparsers.add_parser("query", help="traffic and weather for a specific hour")
     query.add_argument("--datetime", required=True,
                        help='date and hour, format "YYYY-MM-DD HH:MM", e.g. "2016-07-04 14:00"')
+    peak = subparsers.add_parser("peak", help="busiest hours of the day (high-traffic periods)")
+    peak.add_argument("--top", type=positive_int, default=5,
+                      help="number of hours to show (default: 5)")
+    peak.add_argument("--days", choices=["all", "weekday", "weekend"], default="all",
+                      help="which days to include (default: all)")
     return parser
 
 
 COMMANDS = {
     "query": cmd_query,
+    "peak": cmd_peak,
 }
 
 
 def main():
+    # Logging is set up before parsing so that invalid arguments can be logged
+    setup_logging(debug="--debug" in sys.argv)
     args = build_parser().parse_args()
-    setup_logging(debug=args.debug)
 
     arguments = {key: value for key, value in vars(args).items() if key != "command"}
     logger.info("Command invoked: %s with arguments %s", args.command, arguments)
