@@ -1,0 +1,4 @@
+model,mae,r2
+LSTM (24-hour history),161.6,0.985
+Random forest (Task 1),240.0,0.956
+Naive: previous hour's volume,585.3,0.83

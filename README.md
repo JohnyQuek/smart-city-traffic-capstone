@@ -20,7 +20,7 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 
 - **Part 1:** SQLite (DB Browser for SQLite), Microsoft Excel, Power BI Desktop
 - **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, argparse, logging)
-- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, logging)
+- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, logging)
 
 ## Part 2 – Python Data Pipeline
 
@@ -186,12 +186,14 @@ The `part3_machine_learning/` folder is the Part 3 deliverable (named
 ### How to reproduce Part 3
 
 Run Part 2 first (`part2_python/main.py`), because Part 3 reads
-`part2_python/output/featured_traffic.csv`. Then, from `part3_machine_learning`:
+`part2_python/output/featured_traffic.csv`. Then, from `part3_machine_learning`,
+run the scripts in this order (Task 3 reuses the Task 1 random forest):
 
 ```
 python -m pip install -r requirements.txt
 python train_supervised.py   # Task 1
 python unsupervised.py       # Task 2
+python deep_learning.py      # Task 3 (about 2 minutes on a CPU)
 ```
 
 ### Module structure
@@ -201,6 +203,7 @@ python unsupervised.py       # Task 2
 | `data_prep.py` | Shared data preparation: proxy label, 26-feature set, chronological 80/20 split |
 | `train_supervised.py` | Task 1 entry point: trains, evaluates and saves the supervised models |
 | `unsupervised.py` | Task 2 entry point: K-means clustering and association rule mining |
+| `deep_learning.py` | Task 3 entry point: LSTM for traffic volume, SHAP explanations |
 | `requirements.txt` | Pinned library versions |
 
 ### Data split
@@ -238,4 +241,31 @@ Models are saved to `models/` (compressed `.joblib`), with the table above in
   keeping rules that predict a congestion level; top 3 rules by lift per level.
 
 Outputs are in `outputs/task2_unsupervised/` (2 figures, 4 CSV tables).
-Interpretations are in the Part 3 report.
+
+### Task 3 – Deep learning with explainability
+
+- **LSTM:** predicts next-hour traffic volume from the previous 24 hours
+  (volume, time encodings, holiday, temperature and weather flags). Only
+  windows of 25 consecutive hours are used, so the model never learns across
+  gaps in the data (11,680 target hours skipped, logged as a WARNING).
+  Architecture: LSTM(64) → Dense(32, ReLU) → Dense(1), Adam, MSE loss, early
+  stopping on the last 10% of training windows. Saved as
+  `models/lstm_traffic_volume.keras`.
+- **Comparison on the same 7,686 test hours:**
+
+| Model | MAE | R² |
+|---|---|---|
+| LSTM (24-hour history) | 162 | 0.985 |
+| Random forest (Task 1) | 240 | 0.956 |
+| Naive: previous hour's volume | 585 | 0.830 |
+
+- **SHAP:** applied to the Task 1 random forest regressor as a comparable
+  tree-based model for the same target and test period (as permitted by the
+  brief), because the LSTM's 240 sequential inputs are hard to explain
+  directly. TreeExplainer on 500 test hours: global summary, mean importance
+  and one local explanation (a weekday 16:00 hour). The random forest does not
+  use the previous 24 hours, so SHAP explains the calendar and weather drivers
+  of volume rather than the LSTM's use of recent history.
+
+Outputs are in `outputs/task3_deep_learning/` (5 figures, 2 CSV tables).
+Interpretations of all tasks are in the Part 3 report.
