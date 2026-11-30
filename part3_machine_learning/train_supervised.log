@@ -1,0 +1,19 @@
+2026-11-30 16:17:26 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 16:17:26 - data_prep - INFO - Proxy label created: 3133 high-risk hours (7.7%)
+2026-11-30 16:17:26 - data_prep - INFO - Feature set: 26 features
+2026-11-30 16:17:26 - data_prep - INFO - Train set: 32460 rows, 2012-10-02 09:00:00 to 2017-10-26 17:00:00, high-risk 7.16%
+2026-11-30 16:17:26 - data_prep - INFO - Test set: 8115 rows, 2017-10-26 18:00:00 to 2018-09-30 23:00:00, high-risk 9.98%
+2026-11-30 16:17:26 - data_prep - WARNING - High-risk rate differs by 2.83 percentage points between train and test
+2026-11-30 16:17:26 - __main__ - INFO - Training logistic_regression (classification)
+2026-11-30 16:17:26 - __main__ - INFO - logistic_regression test metrics: accuracy=0.959, precision=0.710, recall=0.993, f1=0.828, roc_auc=0.994
+2026-11-30 16:17:26 - __main__ - INFO - Saved model to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\models\logistic_regression.joblib
+2026-11-30 16:17:26 - __main__ - INFO - Training random_forest_classifier (classification)
+2026-11-30 16:17:27 - __main__ - INFO - random_forest_classifier test metrics: accuracy=0.984, precision=0.864, recall=0.995, f1=0.925, roc_auc=0.997
+2026-11-30 16:17:27 - __main__ - INFO - Saved model to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\models\random_forest_classifier.joblib
+2026-11-30 16:17:27 - __main__ - INFO - Training linear_regression (regression)
+2026-11-30 16:17:27 - __main__ - INFO - linear_regression test metrics: mae=801.323, r2=0.735
+2026-11-30 16:17:27 - __main__ - INFO - Saved model to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\models\linear_regression.joblib
+2026-11-30 16:17:27 - __main__ - INFO - Training random_forest_regressor (regression)
+2026-11-30 16:17:27 - __main__ - INFO - random_forest_regressor test metrics: mae=239.281, r2=0.957
+2026-11-30 16:17:28 - __main__ - INFO - Saved model to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\models\random_forest_regressor.joblib
+2026-11-30 16:17:28 - __main__ - INFO - Saved metrics table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\models\supervised_metrics.csv
