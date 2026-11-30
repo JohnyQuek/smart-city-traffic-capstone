@@ -10,6 +10,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")  # hide TensorFlow start-up n
 
 import joblib
 import keras
+import mlflow
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -20,6 +21,7 @@ from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.preprocessing import StandardScaler
 
 import data_prep
+import tracking
 
 logger = logging.getLogger(__name__)
 
@@ -84,13 +86,15 @@ def save_figure(fig, filename):
 
 
 class EpochLogger(keras.callbacks.Callback):
-    """Report training progress through logging instead of Keras's printout."""
+    """Report training progress through logging instead of Keras's printout,
+    and record each epoch's loss in MLflow so the training curve is tracked."""
 
     def on_epoch_end(self, epoch, logs=None):
         logs = logs or {}
-        logger.info("Epoch %s: loss=%.4f, val_loss=%.4f",
-                    epoch + 1, logs.get("loss", float("nan")),
-                    logs.get("val_loss", float("nan")))
+        loss = logs.get("loss", float("nan"))
+        val_loss = logs.get("val_loss", float("nan"))
+        logger.info("Epoch %s: loss=%.4f, val_loss=%.4f", epoch + 1, loss, val_loss)
+        mlflow.log_metrics({"train_loss": loss, "val_loss": val_loss}, step=epoch + 1)
 
 
 # ---------- LSTM ----------
@@ -194,25 +198,58 @@ def compare_models(test_windows):
     path = OUTPUT_DIR / "lstm_comparison.csv"
     comparison.to_csv(path, index=False)
     logger.info("Saved comparison table to %s", path)
+    return comparison
+
+
+def lstm_params(train_end, test_start, n_test_hours):
+    """Settings recorded in MLflow for the LSTM run."""
+    return {
+        "model_type": "LSTM", "window_hours": WINDOW,
+        "n_sequence_features": len(SEQUENCE_FEATURES),
+        "lstm_units": LSTM_UNITS, "dense_units": DENSE_UNITS,
+        "max_epochs": MAX_EPOCHS, "batch_size": BATCH_SIZE,
+        "early_stopping_patience": PATIENCE, "validation_split": VALIDATION_SPLIT,
+        "optimizer": "adam", "loss": "mse", "random_state": RANDOM_STATE,
+        "train_end": str(train_end), "test_start": str(test_start),
+        "n_test_hours": n_test_hours,
+    }
 
 
 def run_lstm(train_df, test_df, rf_model):
     df = pd.concat([train_df, test_df])
     train_end = train_df["date_time"].max()
     X, windows, is_train = build_windows(df, train_end)
-
-    model, history, y_mean, y_std = train_lstm(
-        X[is_train], windows.loc[is_train, "traffic_volume"].to_numpy("float32"))
-    plot_training_curve(history)
-    model.save(LSTM_PATH)
-    logger.info("Saved LSTM model to %s", LSTM_PATH)
-
     test_windows = windows[~is_train].copy()
-    test_windows["lstm_prediction"] = (
-        model.predict(X[~is_train], verbose=0).ravel() * y_std + y_mean)
-    test_windows["rf_prediction"] = rf_model.predict(test_windows[data_prep.FEATURES])
-    compare_models(test_windows)
-    plot_actual_vs_predicted(test_windows)
+
+    tracking.use_experiment(tracking.REGRESSION_EXPERIMENT)
+    with mlflow.start_run(run_name="lstm"):
+        mlflow.log_params(lstm_params(train_end, test_df["date_time"].min(),
+                                      len(test_windows)))
+        model, history, y_mean, y_std = train_lstm(
+            X[is_train], windows.loc[is_train, "traffic_volume"].to_numpy("float32"))
+        mlflow.log_metric("epochs_trained", len(history.history["loss"]))
+        plot_training_curve(history)
+        model.save(LSTM_PATH)
+        logger.info("Saved LSTM model to %s", LSTM_PATH)
+
+        test_windows["lstm_prediction"] = (
+            model.predict(X[~is_train], verbose=0).ravel() * y_std + y_mean)
+        test_windows["rf_prediction"] = rf_model.predict(test_windows[data_prep.FEATURES])
+        comparison = compare_models(test_windows).set_index("model")
+        lstm_row = comparison.loc["LSTM (24-hour history)"]
+        mlflow.log_metrics({
+            "mae": lstm_row["mae"], "r2": lstm_row["r2"],
+            "rf_mae_same_hours": comparison.loc["Random forest (Task 1)", "mae"],
+            "naive_mae_same_hours": comparison.loc["Naive: previous hour's volume", "mae"],
+        })
+        plot_actual_vs_predicted(test_windows)
+        mlflow.log_artifact(str(LSTM_PATH), artifact_path="model")
+        mlflow.log_artifact(str(OUTPUT_DIR / "01_lstm_training_curve.png"),
+                            artifact_path="figures")
+        mlflow.log_artifact(str(OUTPUT_DIR / "02_lstm_actual_vs_predicted.png"),
+                            artifact_path="figures")
+        logger.info("Logged LSTM run to MLflow experiment '%s'",
+                    tracking.REGRESSION_EXPERIMENT)
 
 
 # ---------- SHAP ----------
@@ -279,6 +316,7 @@ def main():
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         train_df, test_df = data_prep.prepare_data()
         rf_model = load_rf_model()
+        tracking.setup_mlflow()
         run_lstm(train_df, test_df, rf_model)
         run_shap(test_df, rf_model)
     except Exception:

@@ -20,7 +20,7 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 
 - **Part 1:** SQLite (DB Browser for SQLite), Microsoft Excel, Power BI Desktop
 - **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, argparse, logging)
-- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, logging)
+- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, MLflow, logging)
 
 ## Part 2 – Python Data Pipeline
 
@@ -191,19 +191,30 @@ run the scripts in this order (Task 3 reuses the Task 1 random forest):
 
 ```
 python -m pip install -r requirements.txt
-python train_supervised.py   # Task 1
+python train_supervised.py   # Task 1 (+ MLflow tracking)
 python unsupervised.py       # Task 2
-python deep_learning.py      # Task 3 (about 2 minutes on a CPU)
+python deep_learning.py      # Task 3 (+ MLflow tracking; about 2 minutes on a CPU)
 ```
+
+To browse the tracked experiments (Task 4):
+
+```
+python -m mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db
+```
+
+then open http://127.0.0.1:5000 and press `Ctrl+C` in the terminal to stop.
+(`python -m mlflow` is used because, with a per-user Python install on Windows,
+the `mlflow` command is not on the PATH.)
 
 ### Module structure
 
 | File | Role |
 |---|---|
 | `data_prep.py` | Shared data preparation: proxy label, 26-feature set, chronological 80/20 split |
-| `train_supervised.py` | Task 1 entry point: trains, evaluates and saves the supervised models |
+| `tracking.py` | Shared MLflow set-up: local tracking store, experiment names |
+| `train_supervised.py` | Task 1 entry point: trains, evaluates, saves and tracks the supervised models |
 | `unsupervised.py` | Task 2 entry point: K-means clustering and association rule mining |
-| `deep_learning.py` | Task 3 entry point: LSTM for traffic volume, SHAP explanations |
+| `deep_learning.py` | Task 3 entry point: LSTM for traffic volume (tracked), SHAP explanations |
 | `requirements.txt` | Pinned library versions |
 
 ### Data split
@@ -268,4 +279,21 @@ Outputs are in `outputs/task2_unsupervised/` (2 figures, 4 CSV tables).
   of volume rather than the LSTM's use of recent history.
 
 Outputs are in `outputs/task3_deep_learning/` (5 figures, 2 CSV tables).
+
+### Task 4 – Advanced technique: MLflow experiment tracking
+
+Every training run is recorded in a local MLflow tracking store
+(`mlflow/mlflow.db`, with model files in `mlflow/artifacts/`):
+
+| Experiment | Runs | Recorded |
+|---|---|---|
+| `traffic_high_risk_classification` | logistic_regression, random_forest_classifier | All hyperparameters, split settings, accuracy, precision, recall, F1, ROC AUC, model with input example |
+| `traffic_volume_regression` | linear_regression, random_forest_regressor, lstm | All hyperparameters, split settings, MAE, R², model; for the LSTM also per-epoch training/validation loss, random forest and naive MAE on the same test hours, and its figures |
+
+Every run logs `n_test_hours`, because the LSTM is scored on 7,686 gap-free
+test hours rather than all 8,115. Tree models are logged with
+`skops_trusted_types=["sklearn.tree._tree.Tree"]`, as in the course's MLflow
+notebook. Why MLflow was chosen, its value and its limitations are discussed in
+the Part 3 report.
+
 Interpretations of all tasks are in the Part 3 report.

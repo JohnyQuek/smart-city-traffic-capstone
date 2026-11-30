@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 import joblib
+import mlflow
+import mlflow.sklearn
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
@@ -16,6 +18,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 import data_prep
+import tracking
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +26,10 @@ PART3_DIR = Path(__file__).resolve().parent
 MODELS_DIR = PART3_DIR / "models"
 LOG_PATH = PART3_DIR / "train_supervised.log"
 METRICS_PATH = MODELS_DIR / "supervised_metrics.csv"
+EXPERIMENTS = {
+    "classification": tracking.CLASSIFICATION_EXPERIMENT,
+    "regression": tracking.REGRESSION_EXPERIMENT,
+}
 RANDOM_STATE = 42
 
 
@@ -41,6 +48,8 @@ def setup_logging(debug=False):
     root.setLevel(logging.DEBUG if debug else logging.INFO)
     root.addHandler(console_handler)
     root.addHandler(file_handler)
+    # Route library warnings (e.g. from MLflow) into the log instead of stderr
+    logging.captureWarnings(True)
 
 
 def build_classifiers():
@@ -91,17 +100,45 @@ def evaluate_regressor(model, X_test, y_test):
     }
 
 
+def split_params(train_df, test_df):
+    """Data settings shared by every run, so runs can be compared fairly."""
+    return {
+        "n_features": len(data_prep.FEATURES),
+        "test_size": data_prep.TEST_SIZE,
+        "train_end": str(train_df["date_time"].max()),
+        "test_start": str(test_df["date_time"].min()),
+        "n_test_hours": len(test_df),
+    }
+
+
 def train_and_evaluate(models, task, target, evaluate, train_df, test_df):
-    """Fit each model on the training period and score it on the test period."""
+    """Fit each model on the training period, score it on the test period
+    and record the run in MLflow."""
     X_train, y_train = train_df[data_prep.FEATURES], train_df[target]
     X_test, y_test = test_df[data_prep.FEATURES], test_df[target]
+    tracking.use_experiment(EXPERIMENTS[task])
     results = []
     for name, model in models.items():
-        logger.info("Training %s (%s)", name, task)
-        model.fit(X_train, y_train)
-        metrics = evaluate(model, X_test, y_test)
-        logger.info("%s test metrics: %s", name,
-                    ", ".join(f"{k}={v:.3f}" for k, v in metrics.items()))
+        with mlflow.start_run(run_name=name):
+            logger.info("Training %s (%s)", name, task)
+            model.fit(X_train, y_train)
+            metrics = evaluate(model, X_test, y_test)
+            logger.info("%s test metrics: %s", name,
+                        ", ".join(f"{k}={v:.3f}" for k, v in metrics.items()))
+
+            estimator = model[-1] if hasattr(model, "steps") else model
+            mlflow.log_param("model_type", type(estimator).__name__)
+            mlflow.log_params(estimator.get_params())
+            mlflow.log_params(split_params(train_df, test_df))
+            mlflow.log_metrics(metrics)
+            mlflow.sklearn.log_model(
+                model, name=name,
+                input_example=X_test.head(5).astype("float64"),
+                skops_trusted_types=tracking.SKOPS_TRUSTED_TYPES,
+            )
+            logger.info("Logged %s run to MLflow experiment '%s'",
+                        name, EXPERIMENTS[task])
+
         save_model(model, name)
         results.append({"task": task, "model": name, **metrics})
     return results
@@ -129,6 +166,7 @@ def main():
     setup_logging(args.debug)
     try:
         MODELS_DIR.mkdir(exist_ok=True)
+        tracking.setup_mlflow()
         train_df, test_df = data_prep.prepare_data()
         results = train_and_evaluate(build_classifiers(), "classification",
                                      data_prep.CLASS_TARGET, evaluate_classifier,
