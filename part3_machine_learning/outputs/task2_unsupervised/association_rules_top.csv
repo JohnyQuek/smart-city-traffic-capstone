@@ -1,0 +1,13 @@
+if,then,support,confidence,lift
+day=weekend AND time=pm_peak AND weather=precipitation,congestion=High,0.005,0.911,3.644
+day=weekend AND time=pm_peak AND weather=cloudy,congestion=High,0.019,0.866,3.464
+day=weekend AND time=pm_peak AND weather=clear,congestion=High,0.012,0.862,3.447
+day=weekend AND time=night AND weather=severe,congestion=Low,0.007,0.95,3.801
+day=weekend AND time=night AND weather=cloudy,congestion=Low,0.017,0.909,3.637
+day=weekend AND time=night AND weather=low_visibility,congestion=Low,0.008,0.9,3.601
+day=weekend AND time=evening AND weather=precipitation,congestion=Medium,0.006,0.833,3.331
+day=holiday AND time=evening,congestion=Medium,0.005,0.82,3.28
+time=evening AND weather=precipitation,congestion=Medium,0.02,0.798,3.191
+day=weekday AND time=am_peak AND weather=low_visibility,congestion=Severe,0.015,0.904,3.616
+day=weekday AND time=am_peak AND weather=precipitation,congestion=Severe,0.013,0.886,3.544
+day=weekday AND time=am_peak AND weather=clear,congestion=Severe,0.028,0.866,3.463

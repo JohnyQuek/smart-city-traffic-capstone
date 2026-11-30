@@ -1,0 +1,136 @@
+if,then,support,confidence,lift
+day=weekend AND time=night AND weather=severe,congestion=Low,0.007,0.95,3.801
+day=weekend AND time=pm_peak AND weather=precipitation,congestion=High,0.005,0.911,3.644
+day=weekend AND time=night AND weather=cloudy,congestion=Low,0.017,0.909,3.637
+day=weekday AND time=am_peak AND weather=low_visibility,congestion=Severe,0.015,0.904,3.616
+day=weekend AND time=night AND weather=low_visibility,congestion=Low,0.008,0.9,3.601
+day=weekend AND time=night,congestion=Low,0.064,0.896,3.585
+day=holiday AND time=night,congestion=Low,0.007,0.895,3.58
+day=weekday AND time=am_peak AND weather=precipitation,congestion=Severe,0.013,0.886,3.544
+day=weekend AND time=night AND weather=clear,congestion=Low,0.027,0.88,3.52
+day=weekend AND time=night AND weather=precipitation,congestion=Low,0.007,0.876,3.503
+time=night AND weather=severe,congestion=Low,0.022,0.867,3.469
+day=weekend AND time=pm_peak AND weather=cloudy,congestion=High,0.019,0.866,3.464
+day=weekday AND time=am_peak AND weather=clear,congestion=Severe,0.028,0.866,3.463
+day=weekend AND time=pm_peak AND weather=clear,congestion=High,0.012,0.862,3.447
+time=night AND weather=cloudy,congestion=Low,0.059,0.86,3.438
+time=night AND weather=clear,congestion=Low,0.083,0.857,3.427
+time=night,congestion=Low,0.214,0.853,3.413
+day=weekend AND time=pm_peak,congestion=High,0.04,0.852,3.408
+day=weekday AND time=am_peak,congestion=Severe,0.096,0.849,3.396
+day=weekday AND time=night AND weather=clear,congestion=Low,0.054,0.846,3.383
+time=night AND weather=precipitation,congestion=Low,0.024,0.845,3.381
+day=weekday AND time=am_peak AND weather=cloudy,congestion=Severe,0.031,0.845,3.379
+day=weekday AND time=night AND weather=cloudy,congestion=Low,0.04,0.837,3.35
+day=weekday AND time=night AND weather=severe,congestion=Low,0.015,0.834,3.337
+day=weekday AND time=night,congestion=Low,0.143,0.833,3.334
+day=weekend AND time=evening AND weather=precipitation,congestion=Medium,0.006,0.833,3.331
+day=weekend AND time=midday AND weather=precipitation,congestion=High,0.006,0.833,3.331
+day=weekday AND time=night AND weather=precipitation,congestion=Low,0.017,0.831,3.325
+time=night AND weather=low_visibility,congestion=Low,0.026,0.824,3.297
+day=holiday AND time=evening,congestion=Medium,0.005,0.82,3.28
+day=weekend AND time=midday AND weather=cloudy,congestion=High,0.021,0.809,3.236
+time=evening AND weather=precipitation,congestion=Medium,0.02,0.798,3.191
+day=weekend AND time=midday AND weather=clear,congestion=High,0.015,0.797,3.188
+day=weekend AND time=midday,congestion=High,0.047,0.79,3.16
+day=weekday AND time=night AND weather=low_visibility,congestion=Low,0.017,0.79,3.159
+time=evening AND weather=severe,congestion=Medium,0.015,0.789,3.156
+day=weekday AND time=evening AND weather=precipitation,congestion=Medium,0.014,0.785,3.141
+day=weekday AND time=evening AND weather=severe,congestion=Medium,0.01,0.783,3.13
+day=weekday AND time=evening AND weather=cloudy,congestion=Medium,0.043,0.778,3.114
+time=evening AND weather=cloudy,congestion=Medium,0.062,0.776,3.104
+day=weekend AND time=evening,congestion=Medium,0.046,0.774,3.097
+time=evening,congestion=Medium,0.163,0.773,3.091
+day=weekday AND time=evening,congestion=Medium,0.111,0.77,3.08
+day=weekend AND time=evening AND weather=clear,congestion=Medium,0.018,0.768,3.072
+day=weekday AND time=pm_peak AND weather=cloudy,congestion=Severe,0.042,0.764,3.056
+time=evening AND weather=clear,congestion=Medium,0.058,0.76,3.041
+day=weekday AND time=evening AND weather=clear,congestion=Medium,0.039,0.758,3.032
+day=weekend AND time=evening AND weather=cloudy,congestion=Medium,0.017,0.757,3.03
+day=weekday AND time=pm_peak AND weather=precipitation,congestion=Severe,0.011,0.754,3.018
+day=weekday AND time=pm_peak AND weather=clear,congestion=Severe,0.023,0.749,2.997
+time=evening AND weather=low_visibility,congestion=Medium,0.008,0.747,2.988
+day=weekday AND time=pm_peak,congestion=Severe,0.084,0.743,2.974
+day=weekday AND time=evening AND weather=low_visibility,congestion=Medium,0.005,0.73,2.919
+day=weekday AND time=midday AND weather=severe,congestion=High,0.009,0.706,2.825
+day=weekday AND time=am_peak AND weather=severe,congestion=Severe,0.008,0.684,2.737
+time=midday AND weather=precipitation,congestion=High,0.017,0.683,2.733
+time=midday AND weather=severe,congestion=High,0.013,0.683,2.732
+day=weekend AND time=am_peak AND weather=clear,congestion=Medium,0.01,0.66,2.642
+time=am_peak AND weather=precipitation,congestion=Severe,0.013,0.656,2.624
+time=midday AND weather=low_visibility,congestion=High,0.008,0.652,2.608
+time=am_peak AND weather=low_visibility,congestion=Severe,0.015,0.646,2.585
+day=weekend AND time=am_peak,congestion=Medium,0.03,0.643,2.571
+day=weekday AND time=midday AND weather=low_visibility,congestion=High,0.006,0.639,2.557
+time=midday,congestion=High,0.133,0.638,2.55
+time=midday AND weather=clear,congestion=High,0.038,0.631,2.525
+day=weekend AND time=am_peak AND weather=cloudy,congestion=Medium,0.01,0.63,2.519
+day=weekday AND time=midday AND weather=precipitation,congestion=High,0.011,0.622,2.486
+time=midday AND weather=cloudy,congestion=High,0.056,0.618,2.47
+day=weekday AND time=pm_peak AND weather=severe,congestion=Severe,0.006,0.596,2.383
+time=am_peak,congestion=Severe,0.097,0.587,2.35
+time=am_peak AND weather=cloudy,congestion=Severe,0.032,0.584,2.335
+day=weekday AND time=midday,congestion=High,0.082,0.58,2.322
+time=am_peak AND weather=clear,congestion=Severe,0.029,0.577,2.31
+day=weekday AND time=midday AND weather=clear,congestion=High,0.023,0.561,2.243
+time=pm_peak AND weather=cloudy,congestion=Severe,0.044,0.557,2.23
+day=weekday AND time=midday AND weather=cloudy,congestion=High,0.034,0.547,2.188
+time=pm_peak AND weather=precipitation,congestion=Severe,0.011,0.543,2.171
+time=pm_peak,congestion=Severe,0.088,0.534,2.134
+time=pm_peak AND weather=clear,congestion=Severe,0.024,0.527,2.107
+time=am_peak AND weather=severe,congestion=Severe,0.008,0.464,1.855
+time=pm_peak AND weather=severe,congestion=High,0.007,0.454,1.814
+day=weekday AND time=midday AND weather=cloudy,congestion=Severe,0.028,0.444,1.774
+time=pm_peak AND weather=precipitation,congestion=High,0.009,0.441,1.763
+day=weekend AND weather=cloudy,congestion=High,0.046,0.439,1.755
+time=pm_peak AND weather=clear,congestion=High,0.02,0.437,1.749
+day=weekday AND time=midday AND weather=clear,congestion=Severe,0.018,0.436,1.745
+day=holiday AND weather=cloudy,congestion=Medium,0.005,0.426,1.706
+time=pm_peak,congestion=High,0.07,0.425,1.701
+day=weekend AND weather=low_visibility,congestion=Low,0.01,0.422,1.688
+time=pm_peak AND weather=severe,congestion=Severe,0.006,0.42,1.68
+day=weekday AND time=midday,congestion=Severe,0.058,0.411,1.644
+time=pm_peak AND weather=cloudy,congestion=High,0.032,0.41,1.64
+day=holiday,congestion=Medium,0.012,0.395,1.579
+day=weekday AND weather=cloudy,congestion=Severe,0.101,0.393,1.574
+day=weekend AND weather=precipitation,congestion=High,0.012,0.388,1.551
+day=weekday AND time=midday AND weather=precipitation,congestion=Severe,0.007,0.373,1.492
+day=weekend AND weather=severe,congestion=Medium,0.009,0.372,1.486
+day=weekend AND weather=low_visibility,congestion=Medium,0.008,0.362,1.448
+day=weekday AND weather=low_visibility,congestion=Severe,0.021,0.361,1.445
+day=weekend AND weather=severe,congestion=Low,0.009,0.36,1.438
+day=weekday AND weather=precipitation,congestion=Severe,0.03,0.356,1.425
+weather=low_visibility,congestion=Low,0.03,0.353,1.413
+day=weekend,congestion=High,0.101,0.353,1.41
+day=weekday,congestion=Severe,0.238,0.348,1.392
+day=weekend AND weather=clear,congestion=Medium,0.035,0.345,1.379
+time=midday AND weather=cloudy,congestion=Severe,0.031,0.338,1.351
+day=weekend,congestion=Medium,0.095,0.331,1.323
+day=weekday AND weather=low_visibility,congestion=Low,0.019,0.326,1.302
+time=midday AND weather=clear,congestion=Severe,0.019,0.324,1.294
+day=weekend AND weather=precipitation,congestion=Medium,0.01,0.32,1.281
+day=weekend AND weather=clear,congestion=Low,0.032,0.317,1.269
+day=weekend AND weather=clear,congestion=High,0.032,0.314,1.254
+day=weekday AND weather=clear,congestion=Severe,0.069,0.313,1.253
+time=midday,congestion=Severe,0.065,0.312,1.249
+day=holiday,congestion=Low,0.009,0.308,1.23
+day=weekend AND weather=cloudy,congestion=Medium,0.032,0.304,1.216
+weather=clear,congestion=Low,0.096,0.291,1.162
+time=midday AND weather=precipitation,congestion=Severe,0.007,0.29,1.16
+weather=cloudy,congestion=High,0.108,0.289,1.154
+weather=cloudy,congestion=Severe,0.107,0.286,1.146
+day=weekend,congestion=Low,0.082,0.286,1.144
+weather=severe,congestion=Low,0.026,0.282,1.129
+day=weekday AND weather=clear,congestion=Low,0.06,0.275,1.099
+weather=severe,congestion=Medium,0.025,0.269,1.076
+weather=clear,congestion=Medium,0.088,0.267,1.069
+day=weekday AND weather=severe,congestion=Severe,0.017,0.265,1.059
+day=weekday AND weather=severe,congestion=High,0.017,0.264,1.054
+weather=precipitation,congestion=Severe,0.032,0.263,1.05
+day=weekend AND weather=precipitation,congestion=Low,0.008,0.261,1.042
+weather=severe,congestion=High,0.024,0.26,1.04
+weather=precipitation,congestion=High,0.031,0.259,1.037
+weather=low_visibility,congestion=Severe,0.022,0.258,1.033
+day=weekday AND weather=severe,congestion=Low,0.017,0.254,1.015
+day=weekend AND weather=severe,congestion=High,0.006,0.253,1.011
+day=weekend AND time=am_peak,congestion=Low,0.012,0.252,1.008

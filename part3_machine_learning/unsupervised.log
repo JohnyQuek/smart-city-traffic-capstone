@@ -1,0 +1,41 @@
+2026-11-30 16:44:59 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 16:44:59 - data_prep - INFO - Proxy label created: 3133 high-risk hours (7.7%)
+2026-11-30 16:45:00 - __main__ - INFO - k=2: inertia=101270, silhouette=0.362
+2026-11-30 16:45:01 - __main__ - INFO - k=3: inertia=79057, silhouette=0.334
+2026-11-30 16:45:02 - __main__ - INFO - k=4: inertia=61541, silhouette=0.362
+2026-11-30 16:45:03 - __main__ - INFO - k=5: inertia=48936, silhouette=0.384
+2026-11-30 16:45:04 - __main__ - INFO - k=6: inertia=38151, silhouette=0.401
+2026-11-30 16:45:05 - __main__ - INFO - k=7: inertia=32702, silhouette=0.414
+2026-11-30 16:45:06 - __main__ - INFO - k=8: inertia=28845, silhouette=0.401
+2026-11-30 16:45:06 - __main__ - INFO - Selected k=7 (highest silhouette)
+2026-11-30 16:45:06 - __main__ - INFO - Saved figure to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task2_unsupervised\01_kmeans_k_selection.png
+2026-11-30 16:45:06 - __main__ - INFO - Saved table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task2_unsupervised\kmeans_k_selection.csv
+2026-11-30 16:45:06 - __main__ - INFO - Cluster profiles (sorted by mean volume):
+ cluster  hours  pct_of_hours  typical_hour  mean_traffic_volume  mean_weather_severity most_common_weather  pct_weekend  pct_high_risk
+       0   7444          18.3           2.8                851.0                    0.4               Clear         34.8            0.0
+       3   4456          11.0           2.3                979.0                    6.6                Rain         31.2            0.0
+       1   6793          16.7          20.9               2569.0                    0.7              Clouds         30.1            0.3
+       4   3013           7.4          17.7               4129.0                    7.6                Rain         27.9           24.8
+       2   7357          18.1           9.4               4766.0                    0.6              Clouds         24.3            1.7
+       6   3733           9.2           9.3               4805.0                    6.7                Rain         20.1           51.4
+       5   7779          19.2          15.4               5133.0                    0.8              Clouds         28.1            4.2
+2026-11-30 16:45:06 - __main__ - INFO - Saved table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task2_unsupervised\kmeans_cluster_profiles.csv
+2026-11-30 16:45:06 - __main__ - INFO - Saved figure to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task2_unsupervised\02_kmeans_clusters.png
+2026-11-30 16:45:06 - __main__ - INFO - Apriori found 306 frequent itemsets (min support 0.005)
+2026-11-30 16:45:06 - __main__ - INFO - Kept 135 rules that predict a congestion level
+2026-11-30 16:45:06 - __main__ - INFO - Saved table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task2_unsupervised\association_rules_all.csv
+2026-11-30 16:45:06 - __main__ - INFO - Top rules per congestion level:
+                                                     if              then  support  confidence  lift
+ day=weekend AND time=pm_peak AND weather=precipitation   congestion=High    0.005       0.911 3.644
+        day=weekend AND time=pm_peak AND weather=cloudy   congestion=High    0.019       0.866 3.464
+         day=weekend AND time=pm_peak AND weather=clear   congestion=High    0.012       0.862 3.447
+          day=weekend AND time=night AND weather=severe    congestion=Low    0.007       0.950 3.801
+          day=weekend AND time=night AND weather=cloudy    congestion=Low    0.017       0.909 3.637
+  day=weekend AND time=night AND weather=low_visibility    congestion=Low    0.008       0.900 3.601
+ day=weekend AND time=evening AND weather=precipitation congestion=Medium    0.006       0.833 3.331
+                           day=holiday AND time=evening congestion=Medium    0.005       0.820 3.280
+                 time=evening AND weather=precipitation congestion=Medium    0.020       0.798 3.191
+day=weekday AND time=am_peak AND weather=low_visibility congestion=Severe    0.015       0.904 3.616
+ day=weekday AND time=am_peak AND weather=precipitation congestion=Severe    0.013       0.886 3.544
+         day=weekday AND time=am_peak AND weather=clear congestion=Severe    0.028       0.866 3.463
+2026-11-30 16:45:06 - __main__ - INFO - Saved table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task2_unsupervised\association_rules_top.csv

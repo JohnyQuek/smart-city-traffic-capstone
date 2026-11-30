@@ -1,0 +1,8 @@
+cluster,hours,pct_of_hours,typical_hour,mean_traffic_volume,mean_weather_severity,most_common_weather,pct_weekend,pct_high_risk
+0,7444,18.3,2.8,851.0,0.4,Clear,34.8,0.0
+3,4456,11.0,2.3,979.0,6.6,Rain,31.2,0.0
+1,6793,16.7,20.9,2569.0,0.7,Clouds,30.1,0.3
+4,3013,7.4,17.7,4129.0,7.6,Rain,27.9,24.8
+2,7357,18.1,9.4,4766.0,0.6,Clouds,24.3,1.7
+6,3733,9.2,9.3,4805.0,6.7,Rain,20.1,51.4
+5,7779,19.2,15.4,5133.0,0.8,Clouds,28.1,4.2

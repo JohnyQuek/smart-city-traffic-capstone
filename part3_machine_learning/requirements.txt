@@ -2,4 +2,6 @@
 # Install with: python -m pip install -r requirements.txt
 pandas==2.3.1
 numpy==2.3.2
+matplotlib==3.11.2
 scikit-learn==1.9.1
+mlxtend==0.25.0

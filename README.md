@@ -14,13 +14,13 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 | `part1_data_analytics/insights_report.pdf` | Part 1 Data Analytics Insights Report |
 | `part2_python/` | Python data pipeline, feature engineering, visualisations and CLI app |
 | `part2_python/part2_report.pdf` | Part 2 report: methodology and findings |
-| `part3_machine_learning/` | Machine learning models, MLOps and responsible AI *(in progress)* |
+| `part3_machine_learning/` | Part 3 deliverable (`capstone_part3`): machine learning models, MLOps and responsible AI *(in progress)* |
 
 ## Tools used
 
 - **Part 1:** SQLite (DB Browser for SQLite), Microsoft Excel, Power BI Desktop
 - **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, argparse, logging)
-- **Part 3:** *(to be added)*
+- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, logging)
 
 ## Part 2 – Python Data Pipeline
 
@@ -170,3 +170,72 @@ message and exits without a traceback.
 | INFO | Normal milestones (data loaded, step completed, dataset shape before/after feature engineering, file and figure saved with path, CLI command invoked with arguments) |
 | WARNING | Recoverable changes or issues (rows dropped, merged or imputed, with counts and reasons; CLI query with no matching record) |
 | ERROR | Failures that stop the pipeline (logged with traceback before a graceful exit); invalid CLI input (clear message, no traceback) |
+
+## Part 3 – Machine Learning *(in progress)*
+
+The `part3_machine_learning/` folder is the Part 3 deliverable (named
+`capstone_part3` in the brief).
+
+> **Proxy label disclaimer:** no accident dataset was provided. The
+> classification models predict a **proxy accident-risk label**, defined in the
+> brief as High/Severe congestion occurring together with severe weather
+> (Thunderstorm, Squall, Snow) or low-visibility weather (Fog, Mist, Haze,
+> Smoke). It demonstrates the classification workflow only and **must not be
+> interpreted as a prediction of actual accidents**.
+
+### How to reproduce Part 3
+
+Run Part 2 first (`part2_python/main.py`), because Part 3 reads
+`part2_python/output/featured_traffic.csv`. Then, from `part3_machine_learning`:
+
+```
+python -m pip install -r requirements.txt
+python train_supervised.py   # Task 1
+python unsupervised.py       # Task 2
+```
+
+### Module structure
+
+| File | Role |
+|---|---|
+| `data_prep.py` | Shared data preparation: proxy label, 26-feature set, chronological 80/20 split |
+| `train_supervised.py` | Task 1 entry point: trains, evaluates and saves the supervised models |
+| `unsupervised.py` | Task 2 entry point: K-means clustering and association rule mining |
+| `requirements.txt` | Pinned library versions |
+
+### Data split
+
+Hours are split **by time**, not at random, so that models are tested on a
+later period than they were trained on: train = 2 Oct 2012 – 26 Oct 2017
+(32,460 hours), test = 26 Oct 2017 – 30 Sep 2018 (8,115 hours). The high-risk
+rate is 7.16% in train and 9.98% in test, because the test period contains a
+snowy winter; this is logged as a WARNING.
+
+### Task 1 – Supervised models
+
+Both models use the same 26 features: time (`hour`, `day_of_week`, `month`,
+`is_weekend`, `is_holiday`), cyclical encodings (`hour_sin/cos`,
+`dow_sin/cos`) and weather (11 one-hot columns, `is_precipitation`,
+`is_low_visibility`, `temp_celsius`, `clouds_all`, `rain_1h_log`, `snow_1h`).
+Scaling is fitted on the training set only.
+
+| Task | Model | Accuracy | Precision | Recall | F1 | ROC AUC | MAE | R² |
+|---|---|---|---|---|---|---|---|---|
+| Classification | Logistic regression | 0.959 | 0.710 | 0.993 | 0.828 | 0.994 | | |
+| Classification | Random forest | 0.984 | 0.864 | 0.995 | 0.925 | 0.997 | | |
+| Regression | Linear regression | | | | | | 801 | 0.735 |
+| Regression | Random forest | | | | | | 239 | 0.957 |
+
+Models are saved to `models/` (compressed `.joblib`), with the table above in
+`models/supervised_metrics.csv`.
+
+### Task 2 – Unsupervised learning
+
+- **K-means:** clusters hours on hour of day (sine/cosine), weather severity
+  (0 = Clear … 10 = Thunderstorm) and traffic volume. k = 7 was chosen by the
+  highest silhouette score (0.414).
+- **Association rules:** Apriori on time band, day type and weather group,
+  keeping rules that predict a congestion level; top 3 rules by lift per level.
+
+Outputs are in `outputs/task2_unsupervised/` (2 figures, 4 CSV tables).
+Interpretations are in the Part 3 report.
