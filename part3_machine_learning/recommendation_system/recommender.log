@@ -1,0 +1,24 @@
+2026-11-30 23:36:41 - __main__ - INFO - Recommendation requested: {'day': 'Fri', 'weather': 'Clear', 'holiday': False, 'start_hour': 7, 'end_hour': 18, 'duration': 1, 'debug': False}
+2026-11-30 23:36:41 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 23:36:42 - __main__ - INFO - Loaded Task 1 random forest regressor and classifier
+2026-11-30 23:36:42 - __main__ - INFO - Recommended 10:00-11:00 (~4603 vehicles/hour)
+2026-11-30 23:36:59 - __main__ - INFO - Recommendation requested: {'day': 'Mon', 'weather': 'Snow', 'holiday': False, 'start_hour': 6, 'end_hour': 21, 'duration': 2, 'debug': False}
+2026-11-30 23:36:59 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 23:37:00 - __main__ - INFO - Loaded Task 1 random forest regressor and classifier
+2026-11-30 23:37:00 - __main__ - INFO - Snow never recorded in 4 month(s); those months are skipped
+2026-11-30 23:37:00 - __main__ - INFO - Recommended 20:00-22:00 (~2231 vehicles/hour)
+2026-11-30 23:37:15 - __main__ - INFO - Recommendation requested: {'day': 'Sat', 'weather': 'Rain', 'holiday': False, 'start_hour': 8, 'end_hour': 20, 'duration': 1, 'debug': False}
+2026-11-30 23:37:15 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 23:37:16 - __main__ - INFO - Loaded Task 1 random forest regressor and classifier
+2026-11-30 23:37:16 - __main__ - INFO - Recommended 08:00-09:00 (~2853 vehicles/hour)
+2026-11-30 23:37:29 - __main__ - INFO - Recommendation requested: {'day': 'Wed', 'weather': 'Fog', 'holiday': False, 'start_hour': 5, 'end_hour': 10, 'duration': 1, 'debug': False}
+2026-11-30 23:37:29 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 23:37:30 - __main__ - INFO - Loaded Task 1 random forest regressor and classifier
+2026-11-30 23:37:30 - __main__ - INFO - Recommended 05:00-06:00 (~2816 vehicles/hour)
+2026-11-30 23:37:37 - __main__ - INFO - Recommendation requested: {'day': 'Thu', 'weather': 'Clear', 'holiday': True, 'start_hour': 6, 'end_hour': 21, 'duration': 1, 'debug': False}
+2026-11-30 23:37:37 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-11-30 23:37:38 - __main__ - INFO - Loaded Task 1 random forest regressor and classifier
+2026-11-30 23:37:38 - __main__ - INFO - Recommended 21:00-22:00 (~2961 vehicles/hour)
+2026-11-30 23:37:44 - __main__ - INFO - Recommendation requested: {'day': 'Mon', 'weather': 'Clear', 'holiday': False, 'start_hour': 20, 'end_hour': 6, 'duration': 1, 'debug': False}
+2026-11-30 23:37:44 - __main__ - ERROR - Invalid input: --start-hour must not be after --end-hour
+2026-11-30 23:37:54 - __main__ - ERROR - Invalid input: argument --day: invalid choice: 'Funday' (choose from Mon, Tue, Wed, Thu, Fri, Sat, Sun)

@@ -20,7 +20,7 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 
 - **Part 1:** SQLite (DB Browser for SQLite), Microsoft Excel, Power BI Desktop
 - **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, argparse, logging)
-- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, MLflow, logging)
+- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, MLflow, argparse, logging)
 
 ## Part 2 – Python Data Pipeline
 
@@ -187,13 +187,14 @@ The `part3_machine_learning/` folder is the Part 3 deliverable (named
 
 Run Part 2 first (`part2_python/main.py`), because Part 3 reads
 `part2_python/output/featured_traffic.csv`. Then, from `part3_machine_learning`,
-run the scripts in this order (Task 3 reuses the Task 1 random forest):
+run the scripts in this order (Tasks 3 and 5 reuse the Task 1 models):
 
 ```
 python -m pip install -r requirements.txt
 python train_supervised.py   # Task 1 (+ MLflow tracking)
 python unsupervised.py       # Task 2
 python deep_learning.py      # Task 3 (+ MLflow tracking; about 2 minutes on a CPU)
+python recommendation_system/recommender.py --day Fri --start-hour 7 --end-hour 18   # Task 5
 ```
 
 To browse the tracked experiments (Task 4):
@@ -215,6 +216,7 @@ the `mlflow` command is not on the PATH.)
 | `train_supervised.py` | Task 1 entry point: trains, evaluates, saves and tracks the supervised models |
 | `unsupervised.py` | Task 2 entry point: K-means clustering and association rule mining |
 | `deep_learning.py` | Task 3 entry point: LSTM for traffic volume (tracked), SHAP explanations |
+| `recommendation_system/recommender.py` | Task 5 entry point: travel-timing recommendation CLI |
 | `requirements.txt` | Pinned library versions |
 
 ### Data split
@@ -295,5 +297,54 @@ test hours rather than all 8,115. Tree models are logged with
 `skops_trusted_types=["sklearn.tree._tree.Tree"]`, as in the course's MLflow
 notebook. Why MLflow was chosen, its value and its limitations are discussed in
 the Part 3 report.
+
+### Task 5 – Travel-timing recommendation system
+
+The corridor is a single road, so the system recommends **when** to travel
+rather than which route. It is a knowledge-based recommender: collaborative
+and content-based filtering need users and user–item interactions, which this
+dataset does not have.
+
+For the requested day, weather and time range, it:
+
+1. Builds model inputs for each hour, using the typical (median) temperature,
+   cloud, rain and snow for that weather in each month it occurs, and averages
+   predictions over those months.
+2. Predicts **traffic volume** (Task 1 random forest regressor), converted to
+   the Part 2 congestion levels, and the **high-risk probability** (Task 1
+   random forest classifier). Hours with probability ≥ 50% are flagged.
+3. Ranks every window of `--duration` consecutive hours by predicted volume,
+   excluding windows that contain a flagged hour, and prints the top 3 with a
+   plain-language recommendation and the proxy-label disclaimer.
+
+From `part3_machine_learning`:
+
+```
+python recommendation_system/recommender.py --help
+```
+
+| Option | Values | Default |
+|---|---|---|
+| `--day` (required) | Mon, Tue, Wed, Thu, Fri, Sat, Sun | |
+| `--weather` | Clear, Clouds, Rain, Drizzle, Snow, Thunderstorm, Mist, Fog, Haze | Clear |
+| `--holiday` | flag | off |
+| `--start-hour`, `--end-hour` | 0–23 (earliest and latest departure) | 6, 21 |
+| `--duration` | hours in the travel window | 1 |
+
+Example results:
+
+| Scenario | Recommended window |
+|---|---|
+| Friday, clear, 07:00–18:00 | 10:00–11:00 (~4,603 vehicles/hour) |
+| Monday, snow, 2-hour window | 20:00–22:00 (~2,231); avoid 06:00–19:00 (flagged high-risk) |
+| Saturday, rain, 08:00–20:00 | 08:00–09:00 (~2,853) |
+| Wednesday, fog, 05:00–10:00 | 05:00–06:00 (~2,816); avoid 06:00–11:00 |
+| Thursday public holiday, clear | 21:00–22:00 (~2,961) |
+
+Like the Part 2 CLI, the recommender prints answers with `print()`, logs every
+request at INFO to `recommendation_system/recommender.log` (appended, as an
+audit trail), shows only WARNING and above on the console, and rejects invalid
+input (e.g. an unknown day, or a start hour after the end hour) with a clear
+ERROR message.
 
 Interpretations of all tasks are in the Part 3 report.
