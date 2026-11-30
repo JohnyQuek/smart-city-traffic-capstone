@@ -20,7 +20,7 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 
 - **Part 1:** SQLite (DB Browser for SQLite), Microsoft Excel, Power BI Desktop
 - **Part 2:** Python 3.13 (pandas, NumPy, Matplotlib, argparse, logging)
-- **Part 3:** Python 3.13 (pandas, NumPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, MLflow, argparse, logging)
+- **Part 3:** Python 3.13 (pandas, NumPy, SciPy, Matplotlib, scikit-learn, mlxtend, TensorFlow/Keras, SHAP, MLflow, FastAPI, Uvicorn, argparse, logging)
 
 ## Part 2 – Python Data Pipeline
 
@@ -187,25 +187,34 @@ The `part3_machine_learning/` folder is the Part 3 deliverable (named
 
 Run Part 2 first (`part2_python/main.py`), because Part 3 reads
 `part2_python/output/featured_traffic.csv`. Then, from `part3_machine_learning`,
-run the scripts in this order (Tasks 3 and 5 reuse the Task 1 models):
+run the scripts in this order (later tasks reuse earlier models):
 
 ```
 python -m pip install -r requirements.txt
-python train_supervised.py   # Task 1 (+ MLflow tracking)
-python unsupervised.py       # Task 2
-python deep_learning.py      # Task 3 (+ MLflow tracking; about 2 minutes on a CPU)
+python train_supervised.py          # Task 1 (+ MLflow tracking)
+python unsupervised.py              # Task 2
+python deep_learning.py             # Task 3 (+ MLflow tracking; about 2 minutes on a CPU)
 python recommendation_system/recommender.py --day Fri --start-hour 7 --end-hour 18   # Task 5
+python register_models.py           # Task 6.1
+python -m deployment.test_api       # Task 6.3 (smoke test, no server needed)
+python -m monitoring.monitor        # Tasks 6.4–6.5
 ```
 
-To browse the tracked experiments (Task 4):
+To browse the tracked experiments and registered models (Tasks 4 and 6):
 
 ```
 python -m mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db
 ```
 
-then open http://127.0.0.1:5000 and press `Ctrl+C` in the terminal to stop.
-(`python -m mlflow` is used because, with a per-user Python install on Windows,
-the `mlflow` command is not on the PATH.)
+then open http://127.0.0.1:5000. To run the API server (Task 6.3):
+
+```
+python -m uvicorn deployment.app:app
+```
+
+then open http://127.0.0.1:8000/docs. Press `Ctrl+C` in the terminal to stop
+either server. (`python -m` is used because, with a per-user Python install on
+Windows, the `mlflow` and `uvicorn` commands are not on the PATH.)
 
 ### Module structure
 
@@ -217,6 +226,10 @@ the `mlflow` command is not on the PATH.)
 | `unsupervised.py` | Task 2 entry point: K-means clustering and association rule mining |
 | `deep_learning.py` | Task 3 entry point: LSTM for traffic volume (tracked), SHAP explanations |
 | `recommendation_system/recommender.py` | Task 5 entry point: travel-timing recommendation CLI |
+| `register_models.py` | Task 6.1 entry point: MLflow Model Registry versions and champion alias |
+| `deployment/app.py` | Task 6.3: FastAPI app serving the champion models |
+| `deployment/test_api.py` | Task 6.3: smoke test of the API with example and invalid requests |
+| `monitoring/monitor.py` | Tasks 6.4–6.5 entry point: drift monitoring, PASS/ALERT status and dashboard |
 | `requirements.txt` | Pinned library versions |
 
 ### Data split
@@ -346,5 +359,67 @@ request at INFO to `recommendation_system/recommender.log` (appended, as an
 audit trail), shows only WARNING and above on the console, and rejects invalid
 input (e.g. an unknown day, or a start hour after the end hour) with a clear
 ERROR message.
+
+### Task 6 – MLOps and deployment simulation
+
+**6.1 Model versioning.** `register_models.py` registers each logged model as a
+numbered version in the MLflow Model Registry and gives the best version the
+alias `champion` (lowest MAE / highest F1). Already-registered models are
+skipped, so reruns do not create duplicates; retraining creates new versions.
+The version table is saved to `models/model_versions.csv`:
+
+| Registered model | Version | Model | Key metric | Alias |
+|---|---|---|---|---|
+| `traffic_volume_regressor` | v1 | Linear regression | MAE 801 | |
+| `traffic_volume_regressor` | v2 | Random forest | MAE 239 | `champion` |
+| `traffic_high_risk_classifier` | v1 | Logistic regression | F1 0.828 | |
+| `traffic_high_risk_classifier` | v2 | Random forest | F1 0.925 | `champion` |
+
+**6.2 Experiment tracking.** See Task 4 (MLflow parameters, metrics, models
+and experiments).
+
+**6.3 Deployment.** A FastAPI app (`deployment/app.py`) loads the `champion`
+version of both registered models at start-up, so promoting a new version
+needs no code change.
+
+| Endpoint | Input | Output |
+|---|---|---|
+| `GET /health` | | Status and the model versions being served |
+| `POST /predict` | `date_time`, `weather`, `temp_celsius` (required); `clouds_all`, `rain_1h`, `snow_1h`, `is_holiday` (optional) | Predicted volume, congestion category, high-risk probability and flag, model versions, proxy disclaimer |
+
+Inputs are validated by Pydantic (e.g. temperature −40 to 45 °C, weather from
+the 11 known conditions); invalid input returns HTTP 422 with a clear message.
+Every prediction is logged to `deployment/api.log` (appended). The course
+demonstrated deployment with Gradio; FastAPI was used because the brief asks
+for an API.
+
+**6.4 Monitoring.** `monitoring/monitor.py` replays the test period month by
+month as if it were live data after deployment, and checks the champion
+regressor for:
+
+- **Prediction error drift:** monthly MAE vs the MAE at deployment (239.3,
+  read from the model's MLflow run). ALERT if above 125%.
+- **Feature distribution drift:** two-sample Kolmogorov–Smirnov tests on
+  temperature, cloud cover and rain, against the **same calendar month** in
+  training (so that normal seasonal change is not flagged). ALERT if p < 0.05
+  **and** KS distance D ≥ 0.2; with ~720 hours per month, p alone is below 0.05
+  in almost every month, which would cause alert fatigue. `snow_1h` is excluded
+  because the gauge records 0 mm in almost all snow hours.
+
+**6.5 Alerting.** Each month is marked **PASS / Normal** or **ALERT / Requires
+investigation**; every ALERT is logged as a WARNING with its reasons, and the
+latest month sets the system status. Outputs: `monitoring/monitoring_report.csv`
+and `monitoring/monitoring_dashboard.png`.
+
+| Month | Status | Reason |
+|---|---|---|
+| Nov 2017 | ALERT | Temperature drift (D = 0.21) |
+| Dec 2017 | ALERT | MAE 344 (1.44× deployment) |
+| Jan 2018 | ALERT | MAE 309 (1.29×) |
+| Feb–Mar 2018 | PASS | |
+| Apr 2018 | ALERT | MAE 312 (1.30×) and temperature drift (D = 0.30) |
+| May 2018 | ALERT | Temperature drift (D = 0.26) |
+| Jun–Aug 2018 | PASS | |
+| Sep 2018 | ALERT | Rain drift (D = 0.23) → **system status: ALERT** |
 
 Interpretations of all tasks are in the Part 3 report.

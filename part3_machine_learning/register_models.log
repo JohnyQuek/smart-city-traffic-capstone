@@ -1,0 +1,8 @@
+2026-11-30 23:55:05 - tracking - INFO - MLflow tracking store: C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\mlflow\mlflow.db
+2026-11-30 23:55:06 - __main__ - INFO - linear_regression already registered as traffic_volume_regressor v1
+2026-11-30 23:55:06 - __main__ - INFO - random_forest_regressor already registered as traffic_volume_regressor v2
+2026-11-30 23:55:06 - __main__ - INFO - traffic_volume_regressor: alias 'champion' -> v2 (random_forest_regressor, mae=239.281)
+2026-11-30 23:55:06 - __main__ - INFO - logistic_regression already registered as traffic_high_risk_classifier v1
+2026-11-30 23:55:06 - __main__ - INFO - random_forest_classifier already registered as traffic_high_risk_classifier v2
+2026-11-30 23:55:06 - __main__ - INFO - traffic_high_risk_classifier: alias 'champion' -> v2 (random_forest_classifier, f1=0.925)
+2026-11-30 23:55:06 - __main__ - INFO - Saved model version table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\models\model_versions.csv

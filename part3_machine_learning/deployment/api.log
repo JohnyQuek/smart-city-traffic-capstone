@@ -1,0 +1,11 @@
+2026-11-30 23:56:43 - tracking - INFO - MLflow tracking store: C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\mlflow\mlflow.db
+2026-11-30 23:56:45 - deployment.app - INFO - Loaded traffic_volume_regressor v2 (champion)
+2026-11-30 23:56:45 - deployment.app - INFO - Loaded traffic_high_risk_classifier v2 (champion)
+2026-11-30 23:56:45 - deployment.app - INFO - Prediction for 2018-06-13 16:00:00 Clear: volume=6495 (Severe), risk=0.000
+2026-11-30 23:56:45 - deployment.app - INFO - Prediction for 2018-03-05 17:00:00 Snow: volume=5790 (Severe), risk=0.995
+2026-11-30 23:56:45 - deployment.app - INFO - Prediction for 2018-04-15 05:00:00 Fog: volume=511 (Low), risk=0.020
+2026-11-30 23:57:25 - tracking - INFO - MLflow tracking store: C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\mlflow\mlflow.db
+2026-11-30 23:57:27 - deployment.app - INFO - Loaded traffic_volume_regressor v2 (champion)
+2026-11-30 23:57:27 - deployment.app - INFO - Loaded traffic_high_risk_classifier v2 (champion)
+2026-11-30 23:57:52 - deployment.app - INFO - Prediction for 2018-03-05 17:00:00 Snow: volume=5807 (Severe), risk=0.991
+2026-11-30 23:58:26 - deployment.app - INFO - Prediction for 2018-03-05 17:00:00 Snow: volume=5807 (Severe), risk=0.991

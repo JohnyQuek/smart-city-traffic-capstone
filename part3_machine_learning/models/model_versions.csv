@@ -1,0 +1,5 @@
+registered_model,version,model,run_id,mae,r2,selection_metric,alias,accuracy,precision,recall,f1,roc_auc
+traffic_volume_regressor,1,linear_regression,6caf002c4afd4ff0a8dd82f748cf7c8e,801.323,0.735,mae,,,,,,
+traffic_volume_regressor,2,random_forest_regressor,1f5a0aa57812470fb4565046ac697b0e,239.281,0.957,mae,champion,,,,,
+traffic_high_risk_classifier,1,logistic_regression,b8fae13779694ba0918669575656e3e3,,,f1,,0.959,0.71,0.993,0.828,0.994
+traffic_high_risk_classifier,2,random_forest_classifier,14bbb3ccdb954f60a18c7cecb9f0945c,,,f1,champion,0.984,0.864,0.995,0.925,0.997

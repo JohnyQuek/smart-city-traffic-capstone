@@ -1,0 +1,24 @@
+2026-12-01 00:01:02 - tracking - INFO - MLflow tracking store: C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\mlflow\mlflow.db
+2026-12-01 00:01:03 - __main__ - INFO - Monitoring traffic_volume_regressor v2; MAE at deployment = 239.3
+2026-12-01 00:01:03 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-12-01 00:01:03 - data_prep - INFO - Proxy label created: 3133 high-risk hours (7.7%)
+2026-12-01 00:01:03 - data_prep - INFO - Feature set: 26 features
+2026-12-01 00:01:03 - data_prep - INFO - Train set: 32460 rows, 2012-10-02 09:00:00 to 2017-10-26 17:00:00, high-risk 7.16%
+2026-12-01 00:01:03 - data_prep - INFO - Test set: 8115 rows, 2017-10-26 18:00:00 to 2018-09-30 23:00:00, high-risk 9.98%
+2026-12-01 00:01:03 - data_prep - WARNING - High-risk rate differs by 2.83 percentage points between train and test
+2026-12-01 00:01:03 - __main__ - INFO - 2017-10 skipped: only 126 hours of data
+2026-12-01 00:01:03 - __main__ - WARNING - 2017-11 ALERT - requires investigation: temp_celsius drift (KS D=0.21, p=6.64e-22)
+2026-12-01 00:01:03 - __main__ - WARNING - 2017-12 ALERT - requires investigation: MAE 344 is 1.44x deployment MAE
+2026-12-01 00:01:03 - __main__ - WARNING - 2018-01 ALERT - requires investigation: MAE 309 is 1.29x deployment MAE
+2026-12-01 00:01:03 - __main__ - INFO - 2018-02 PASS - MAE 246 (1.03x deployment), no material drift
+2026-12-01 00:01:03 - __main__ - INFO - 2018-03 PASS - MAE 226 (0.95x deployment), no material drift
+2026-12-01 00:01:03 - __main__ - WARNING - 2018-04 ALERT - requires investigation: MAE 312 is 1.30x deployment MAE; temp_celsius drift (KS D=0.30, p=1.41e-45)
+2026-12-01 00:01:03 - __main__ - WARNING - 2018-05 ALERT - requires investigation: temp_celsius drift (KS D=0.26, p=3.02e-35)
+2026-12-01 00:01:03 - __main__ - INFO - 2018-06 PASS - MAE 155 (0.65x deployment), no material drift
+2026-12-01 00:01:03 - __main__ - INFO - 2018-07 PASS - MAE 183 (0.77x deployment), no material drift
+2026-12-01 00:01:03 - __main__ - INFO - 2018-08 PASS - MAE 175 (0.73x deployment), no material drift
+2026-12-01 00:01:03 - __main__ - WARNING - 2018-09 ALERT - requires investigation: rain_1h_log drift (KS D=0.23, p=1.02e-25)
+2026-12-01 00:01:03 - __main__ - INFO - Saved monitoring report to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\monitoring\monitoring_report.csv
+2026-12-01 00:01:03 - __main__ - INFO - Saved monitoring dashboard to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\monitoring\monitoring_dashboard.png
+2026-12-01 00:01:03 - __main__ - INFO - Summary: 6 of 11 months ALERT; latest month 2018-09 is ALERT
+2026-12-01 00:01:03 - __main__ - WARNING - SYSTEM STATUS: ALERT / Requires investigation (rain_1h_log drift (KS D=0.23, p=1.02e-25))
