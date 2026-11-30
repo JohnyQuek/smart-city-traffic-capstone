@@ -1,0 +1,36 @@
+2026-12-01 00:26:24 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-12-01 00:26:24 - data_prep - INFO - Proxy label created: 3133 high-risk hours (7.7%)
+2026-12-01 00:26:24 - __main__ - INFO - Overall coverage: 77.2% of hours between first and last record
+2026-12-01 00:26:24 - __main__ - WARNING - Low coverage in 2014: 51.4% of hours recorded
+2026-12-01 00:26:24 - __main__ - WARNING - Low coverage in 2015: 41.0% of hours recorded
+2026-12-01 00:26:24 - __main__ - INFO - Saved table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task7_bias\coverage_by_year.csv
+2026-12-01 00:26:24 - data_prep - INFO - Loaded featured data from C:\Users\Johny\projects\smart-city-traffic-capstone\part2_python\output\featured_traffic.csv: 40575 rows, 37 columns
+2026-12-01 00:26:24 - data_prep - INFO - Proxy label created: 3133 high-risk hours (7.7%)
+2026-12-01 00:26:24 - data_prep - INFO - Feature set: 26 features
+2026-12-01 00:26:24 - data_prep - INFO - Train set: 32460 rows, 2012-10-02 09:00:00 to 2017-10-26 17:00:00, high-risk 7.16%
+2026-12-01 00:26:24 - data_prep - INFO - Test set: 8115 rows, 2017-10-26 18:00:00 to 2018-09-30 23:00:00, high-risk 9.98%
+2026-12-01 00:26:24 - data_prep - WARNING - High-risk rate differs by 2.83 percentage points between train and test
+2026-12-01 00:26:25 - __main__ - INFO - Overall test MAE: 239.3
+2026-12-01 00:26:25 - __main__ - WARNING - Day type = Holiday: MAE 644 is 2.7x the overall MAE
+2026-12-01 00:26:25 - __main__ - WARNING - Weather = Severe: MAE 393 is 1.6x the overall MAE
+2026-12-01 00:26:25 - __main__ - INFO - Error by condition:
+   grouping          group  hours  mean_volume  mae  mae_vs_overall  high_risk_hours  recall  precision  false_alarms
+   Day type        Holiday    239         2482  644            2.69               21   1.000      0.512            20
+   Day type        Weekday   5536         3616  205            0.86              661   0.994      0.939            43
+   Day type        Weekend   2340         2669  280            1.17              128   1.000      0.667            64
+    Weather          Clear   2849         2936  225            0.94                0     NaN        NaN             0
+    Weather         Cloudy   2543         3886  228            0.95                0     NaN        NaN             0
+    Weather Low visibility    746         2945  173            0.72              318   1.000      0.944            19
+    Weather   Rain/drizzle    907         3452  189            0.79                0     NaN        NaN             0
+    Weather         Severe   1070         3069  393            1.64              492   0.992      0.819           108
+Time of day    Night 00-05   2015          837   89            0.37                0     NaN        NaN             0
+Time of day  AM peak 06-09   1351         4452  324            1.36              301   1.000      0.920            26
+Time of day   Midday 10-14   1695         4622  256            1.07              293   1.000      0.902            32
+Time of day  PM peak 15-18   1354         5169  332            1.39              195   1.000      0.863            31
+Time of day  Evening 19-23   1700         2544  259            1.08               21   0.810      0.309            38
+     Season         Autumn   1562         3328  246            1.03              119   1.000      0.975             3
+     Season         Spring   2196         3380  242            1.01              213   1.000      0.832            43
+     Season         Summer   2203         3370  171            0.72              164   0.994      0.901            18
+     Season         Winter   2154         3163  302            1.26              314   0.990      0.832            63
+2026-12-01 00:26:25 - __main__ - INFO - Saved table to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task7_bias\error_by_condition.csv
+2026-12-01 00:26:25 - __main__ - INFO - Saved figure to C:\Users\Johny\projects\smart-city-traffic-capstone\part3_machine_learning\outputs\task7_bias\error_by_condition.png

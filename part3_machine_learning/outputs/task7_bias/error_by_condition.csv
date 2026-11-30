@@ -1,0 +1,18 @@
+grouping,group,hours,mean_volume,mae,mae_vs_overall,high_risk_hours,recall,precision,false_alarms
+Day type,Holiday,239,2482,644,2.69,21,1.0,0.512,20
+Day type,Weekday,5536,3616,205,0.86,661,0.994,0.939,43
+Day type,Weekend,2340,2669,280,1.17,128,1.0,0.667,64
+Weather,Clear,2849,2936,225,0.94,0,,,0
+Weather,Cloudy,2543,3886,228,0.95,0,,,0
+Weather,Low visibility,746,2945,173,0.72,318,1.0,0.944,19
+Weather,Rain/drizzle,907,3452,189,0.79,0,,,0
+Weather,Severe,1070,3069,393,1.64,492,0.992,0.819,108
+Time of day,Night 00-05,2015,837,89,0.37,0,,,0
+Time of day,AM peak 06-09,1351,4452,324,1.36,301,1.0,0.92,26
+Time of day,Midday 10-14,1695,4622,256,1.07,293,1.0,0.902,32
+Time of day,PM peak 15-18,1354,5169,332,1.39,195,1.0,0.863,31
+Time of day,Evening 19-23,1700,2544,259,1.08,21,0.81,0.309,38
+Season,Autumn,1562,3328,246,1.03,119,1.0,0.975,3
+Season,Spring,2196,3380,242,1.01,213,1.0,0.832,43
+Season,Summer,2203,3370,171,0.72,164,0.994,0.901,18
+Season,Winter,2154,3163,302,1.26,314,0.99,0.832,63
