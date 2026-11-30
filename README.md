@@ -15,6 +15,7 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 | `part2_python/` | Python data pipeline, feature engineering, visualisations and CLI app |
 | `part2_python/part2_report.pdf` | Part 2 report: methodology and findings |
 | `part3_machine_learning/` | Part 3 deliverable (`capstone_part3`): machine learning models, MLOps and responsible AI *(in progress)* |
+| `part3_machine_learning/responsible_ai_report.pdf` | Part 3 Task 7 report: bias, fairness, governance and sustainability |
 
 ## Tools used
 
@@ -198,6 +199,7 @@ python recommendation_system/recommender.py --day Fri --start-hour 7 --end-hour 
 python register_models.py           # Task 6.1
 python -m deployment.test_api       # Task 6.3 (smoke test, no server needed)
 python -m monitoring.monitor        # Tasks 6.4–6.5
+python bias_analysis.py             # Task 7
 ```
 
 To browse the tracked experiments and registered models (Tasks 4 and 6):
@@ -230,6 +232,7 @@ Windows, the `mlflow` and `uvicorn` commands are not on the PATH.)
 | `deployment/app.py` | Task 6.3: FastAPI app serving the champion models |
 | `deployment/test_api.py` | Task 6.3: smoke test of the API with example and invalid requests |
 | `monitoring/monitor.py` | Tasks 6.4–6.5 entry point: drift monitoring, PASS/ALERT status and dashboard |
+| `bias_analysis.py` | Task 7 entry point: data coverage and model error by condition |
 | `requirements.txt` | Pinned library versions |
 
 ### Data split
@@ -421,5 +424,24 @@ and `monitoring/monitoring_dashboard.png`.
 | May 2018 | ALERT | Temperature drift (D = 0.26) |
 | Jun–Aug 2018 | PASS | |
 | Sep 2018 | ALERT | Rain drift (D = 0.23) → **system status: ALERT** |
+
+### Task 7 – Responsible and sustainable AI
+
+`bias_analysis.py` measures data coverage by year and the random forest
+models' test-period errors by day type, weather, time of day and season.
+Outputs are in `outputs/task7_bias/` (`coverage_by_year.csv`,
+`error_by_condition.csv`, `error_by_condition.png`).
+
+Key findings:
+
+- **Coverage:** 77.2% of hours between the first and last record exist; 2014
+  (51.4%) and 2015 (41.0%) are largely missing (logged as WARNING).
+- **Uneven errors:** holidays (MAE 644, 2.7× overall) and severe weather (393,
+  1.6×) are predicted worst, followed by winter and peak hours. Classifier
+  precision is 0.94 on weekdays but 0.67 at weekends and 0.51 on holidays.
+
+The full discussion (sampling and coverage limitations, proxy-label risks,
+uneven errors, governance and oversight, and environmental and resource
+trade-offs) is in **`responsible_ai_report.pdf`**.
 
 Interpretations of all tasks are in the Part 3 report.
