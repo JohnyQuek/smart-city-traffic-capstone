@@ -14,8 +14,8 @@ I-94, Minneapolis–St Paul, Oct 2012 – Sep 2018).
 | `part1_data_analytics/insights_report.pdf` | Part 1 Data Analytics Insights Report |
 | `part2_python/` | Python data pipeline, feature engineering, visualisations and CLI app |
 | `part2_python/part2_report.pdf` | Part 2 report: methodology and findings |
-| `part3_machine_learning/` | Part 3 deliverable (`capstone_part3`): machine learning models, MLOps and responsible AI *(in progress)* |
-| `part3_machine_learning/responsible_ai_report.pdf` | Part 3 Task 7 report: bias, fairness, governance and sustainability |
+| `part3_machine_learning/` | Part 3 deliverable (`capstone_part3`): machine learning models, MLOps and responsible AI |
+| `part3_machine_learning/part3_report.pdf` | Part 3 final report: methodology and findings across all tasks |
 
 ## Tools used
 
@@ -172,7 +172,7 @@ message and exits without a traceback.
 | WARNING | Recoverable changes or issues (rows dropped, merged or imputed, with counts and reasons; CLI query with no matching record) |
 | ERROR | Failures that stop the pipeline (logged with traceback before a graceful exit); invalid CLI input (clear message, no traceback) |
 
-## Part 3 – Machine Learning *(in progress)*
+## Part 3 – Machine Learning
 
 The `part3_machine_learning/` folder is the Part 3 deliverable (named
 `capstone_part3` in the brief).
@@ -312,7 +312,7 @@ Every run logs `n_test_hours`, because the LSTM is scored on 7,686 gap-free
 test hours rather than all 8,115. Tree models are logged with
 `skops_trusted_types=["sklearn.tree._tree.Tree"]`, as in the course's MLflow
 notebook. Why MLflow was chosen, its value and its limitations are discussed in
-the Part 3 report.
+`part3_report.pdf`.
 
 ### Task 5 – Travel-timing recommendation system
 
@@ -444,4 +444,4 @@ The full discussion (sampling and coverage limitations, proxy-label risks,
 uneven errors, governance and oversight, and environmental and resource
 trade-offs) is in **`responsible_ai_report.pdf`**.
 
-Interpretations of all tasks are in the Part 3 report.
+Interpretations of all tasks are in **`part3_report.pdf`**.
